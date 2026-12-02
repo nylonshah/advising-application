@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: pathway-iub-advising
+    runtime: python
+    plan: free
+    region: ohio
+    repo: https://github.com/nylonshah/advising-application
+    branch: codex/iub-school-pilot
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 90 --access-logfile -
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pathway-pilot-db
+          property: connectionString
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: INVITE_CODE
+        sync: false
+databases:
+  - name: pathway-pilot-db
+    plan: free
+    region: ohio
+    databaseName: pathway
+    user: pathway
+    ipAllowList: []

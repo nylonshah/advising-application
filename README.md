@@ -1,2 +1,92 @@
-# advising-application
-Academic Advising application for students.
+# Pathway — academic advising MVP
+
+A source-backed course-planning workspace for IU Bloomington students. Students create an independent account, enter their courses, review progress, compare draft semester plans, ask requirement questions, and save/export their records.
+
+## Run locally
+
+Requires Python 3.9+ with SQLite. No packages or API keys are needed for the core application.
+
+```sh
+python3 server.py
+```
+
+Open **http://127.0.0.1:8000**. Choose **Explore an example workspace** for a read-only synthetic example, or create an account to use your own courses. No IU credentials are requested, and no verification email is sent. Use an independent password of at least 12 characters. Local records are in the ignored `instance/` directory.
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+## What is supported
+
+- Kelley: all 12 primary B.S. Business majors in the 2024–25, 2025–26 and 2026–27 bulletins; optional year-matched co-majors.
+- O’Neill: all eight B.S. Public Affairs majors plus Arts Management, Healthcare Management and Policy, Environmental Science, and Environmental and Sustainability Studies in those three cohorts.
+- Luddy CS / Data Science: the existing reviewed 2024–25 and 2026–27 pathways.
+- Shared GenEd Progress: English composition, math modeling, A&H, S&H, natural sciences, world languages/cultures and Bloomington residence; historical approval evidence depends on the taken term.
+- Independent student accounts, course import/editing, source links, draft planning, saved snapshots, questions, export and feedback.
+
+This remains a **partial audit**. The degree dropdown is a program index, not certification of complete policy coverage. GPA, permissions, topic-specific courses, substitutions, joint-degree breadth and concentrations remain review items. Kelley joint BIDS/Music Business degrees, double-primary-major audits, minors and future bulletins are outside the automated pilot. No seats or meeting times are verified. See [coverage](docs/PILOT_COVERAGE.md).
+
+## Course imports
+
+Paste one course per line:
+
+```text
+CSCI-C 200, A, 4, Fall 2024
+CSCI-C 212, A-, 4, Spring 2025
+CSCI-C 343, IP, 4, Fall 2026
+```
+
+Or upload CSV with `code,grade,credits,status,term,origin` columns; see [example courses](data/example_courses.csv). A missing grade remains unknown. The preview never saves history until the student confirms and saves it. Completed IU courses with missing final grades pause plan generation and appear in a correction notice; enter actual grades, use the explicit minimum-grade confirmation dialog, or correct the status to in progress. Confirmations preserve blank grades and produce provisional progress. Saving a course list does not imply its requirements have been verified.
+
+## Bulletin storage
+
+The [IUB bulletin directory](https://bulletins.iu.edu/iub/index.html) links school/year editions on multiple official hosts. The app keeps **source evidence**, **program/year-scoped retrieval summaries**, and **structured executable rules** separate. `data/catalog.json` contains the reviewed seed; `scripts/seed_catalog.py` deterministically builds it. New downloads are staged for review and never become live rules automatically.
+
+```sh
+python3 scripts/sync_bulletins.py discover
+python3 scripts/sync_bulletins.py stage \
+  --url https://bulletins.iu.edu/iub/sice/2024-2025/undergraduate/degree-programs/bs-computer-science/data-science.shtml \
+  --year 2024-2025 --school Luddy --program-id iub-cs-ds-2024-2025
+```
+
+Both commands also accept `--html /path/to/saved-official-page.html` for offline work. Staged files need human review and explicit rule authoring. The app does not assume one parser works for every school.
+
+To add reviewed term offerings, normalize a CSV to `code,status` (`listed` or `not_listed`) and use:
+
+```sh
+python3 scripts/import_offerings.py /path/to/reviewed-offerings.csv \
+  --term 'Spring 2027' \
+  --source-url https://registrar.indiana.edu/calendars/schedule-of-classes.html
+```
+
+This is an owner-operated import of a reviewed list, not an automatic parser for every Registrar spreadsheet. Without it, offering status stays unknown. It never represents live seat availability.
+
+## Optional AI
+
+Set `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment to enable consented explanations through the OpenAI Responses API. A `.env.example` lists configuration; the application does not automatically load `.env` files. The model receives a limited academic summary and selected source summaries, with no account name/email and `store: false`. Configure provider retention settings deliberately. The deterministic checker remains authoritative and works if AI fails.
+
+## Hosting for a small invited pilot
+
+[Render setup](docs/HOSTING.md) uses a free web service and a separate free PostgreSQL database. SQLite remains the dependency-free local option. Render's free filesystem is ephemeral; the app refuses to start there without `DATABASE_URL`. Free Render PostgreSQL expires after **30 days**: export/migrate or upgrade before expiry. Free services sleep when idle, so first load may be slow.
+
+```sh
+pip install -r requirements.txt
+gunicorn wsgi:application --bind 0.0.0.0:8000 --workers 1 --threads 4
+```
+
+Set `DATABASE_URL`, `COOKIE_SECURE=1`, and `INVITE_CODE` in hosting settings. Never upload a local student database or commit credentials. Optional AI is off until its environment variables are configured.
+
+## Project map
+
+- `advising/engine.py`: deterministic academic checks and planner.
+- `advising/assistant.py`: scoped retrieval, checked answers and optional explanation.
+- `advising/app.py`, `storage.py`: API, sessions, SQLite and student isolation.
+- `static/`: responsive browser UI, with no frontend build step.
+- `data/`, `scripts/`: reviewed facts, imports and staging workflows.
+- `tests/`: academic regression cases and in-process WSGI journeys.
+- [Build requirements and data architecture](docs/BUILD_REQUIREMENTS.md)
+- [Validation and manual testing](docs/TESTING.md)
+- [Roadmap for GenEd, Kelley, O'Neill and broader IUB coverage](docs/IUB_EXPANSION_PLAN.md)
+- [Longer-term development plan](DEVELOPMENT_PLAN.md)
+
+Independent prototype; not affiliated with Indiana University.

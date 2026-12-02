@@ -1,0 +1,1997 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-02",
+  "root_url": "https://bulletins.iu.edu/iub/index.html",
+  "programs": [
+    {
+      "id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "campus": "Bloomington",
+      "school": "Luddy",
+      "degree": "B.S. Computer Science",
+      "specialization": "Data Science",
+      "title": "Computer Science · Data Science",
+      "version": "2026-12-02.1",
+      "coverage": "partial",
+      "requirements": [
+        {
+          "id": "intro",
+          "title": "Introductory programming",
+          "options": [
+            [
+              "CSCI-C 200"
+            ],
+            [
+              "CSCI-C 211"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:major",
+          "note": ""
+        },
+        {
+          "id": "systems",
+          "title": "Introduction to software systems",
+          "options": [
+            [
+              "CSCI-C 212"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:major",
+          "note": ""
+        },
+        {
+          "id": "discrete",
+          "title": "Discrete structures",
+          "options": [
+            [
+              "CSCI-C 241"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:major",
+          "note": ""
+        },
+        {
+          "id": "structures",
+          "title": "Data structures",
+          "options": [
+            [
+              "CSCI-C 343"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:major",
+          "note": ""
+        },
+        {
+          "id": "career",
+          "title": "Career development",
+          "options": [
+            [
+              "CSCI-Y 395"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:major",
+          "note": ""
+        },
+        {
+          "id": "algorithms",
+          "title": "Specialization: algorithms",
+          "options": [
+            [
+              "CSCI-B 403"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:specialization",
+          "note": ""
+        },
+        {
+          "id": "database",
+          "title": "Specialization: database concepts",
+          "options": [
+            [
+              "CSCI-B 461"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:specialization",
+          "note": ""
+        },
+        {
+          "id": "mining-ml",
+          "title": "Specialization: data mining or machine learning",
+          "options": [
+            [
+              "CSCI-B 365"
+            ],
+            [
+              "CSCI-B 455"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:specialization",
+          "note": ""
+        },
+        {
+          "id": "ds-elective",
+          "title": "Specialization: additional elective",
+          "options": [
+            [
+              "CSCI-B 351"
+            ],
+            [
+              "CSCI-B 365"
+            ],
+            [
+              "CSCI-B 455"
+            ],
+            [
+              "CSCI-C 311"
+            ],
+            [
+              "CSCI-P 434"
+            ],
+            [
+              "CSCI-P 462"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:specialization",
+          "note": "Must be different from the mining/ML selection. GenAI B490 requires topic verification and is not automated."
+        },
+        {
+          "id": "theory-stats",
+          "title": "Specialization: theory, verification, or statistics",
+          "options": [
+            [
+              "CSCI-B 401"
+            ],
+            [
+              "CSCI-P 415"
+            ],
+            [
+              "STAT-S 350"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:specialization",
+          "note": ""
+        },
+        {
+          "id": "calculus",
+          "title": "Mathematical science: Calculus I",
+          "options": [
+            [
+              "MATH-M 211"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:major",
+          "note": ""
+        },
+        {
+          "id": "math-choice",
+          "title": "Mathematical science: two additional courses",
+          "options": [
+            [
+              "MATH-M 212"
+            ],
+            [
+              "MATH-M 301"
+            ],
+            [
+              "MATH-M 303"
+            ],
+            [
+              "MATH-M 311"
+            ],
+            [
+              "MATH-M 365"
+            ],
+            [
+              "MATH-T 336"
+            ],
+            [
+              "MATH-T 403"
+            ],
+            [
+              "ECON-E 370"
+            ],
+            [
+              "PHIL-P 251"
+            ],
+            [
+              "STAT-S 350"
+            ],
+            [
+              "STAT-S 352"
+            ]
+          ],
+          "count": 2,
+          "allocation_group": "major-slots",
+          "source_id": "2024-2025:major",
+          "note": "Math courses cannot also fill specialization slots. Other MATH-M 300/400-level courses are matched by code."
+        },
+        {
+          "id": "gened",
+          "title": "General education and course designations",
+          "options": [],
+          "count": 1,
+          "allocation_group": null,
+          "source_id": "2024-2025:basic",
+          "note": "Term-specific designations, world language/culture options, residence and overlap rules require an official audit review.",
+          "review_required": true
+        },
+        {
+          "id": "school",
+          "title": "Luddy natural science, diversity, intensive writing",
+          "options": [],
+          "count": 1,
+          "allocation_group": null,
+          "source_id": "2024-2025:major",
+          "note": "School requirements are not yet automated. Natural science rules differ by bulletin year.",
+          "review_required": true
+        },
+        {
+          "id": "credit-audit",
+          "title": "Total/major credits, GPA, residence, exceptions",
+          "options": [],
+          "count": 1,
+          "allocation_group": null,
+          "source_id": "2024-2025:basic",
+          "note": "120 total credits; 30 credits at the 300–400 level; 45 major credits including 26 at 300+; GPA and residence require a complete reviewed record. Aggregate and repeat-credit policies are not certified in this MVP.",
+          "review_required": true
+        }
+      ]
+    },
+    {
+      "id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "campus": "Bloomington",
+      "school": "Luddy",
+      "degree": "B.S. Computer Science",
+      "specialization": "Data Science",
+      "title": "Computer Science · Data Science",
+      "version": "2026-12-02.1",
+      "coverage": "partial",
+      "requirements": [
+        {
+          "id": "intro",
+          "title": "Introductory programming",
+          "options": [
+            [
+              "CSCI-C 200"
+            ],
+            [
+              "CSCI-C 211"
+            ],
+            [
+              "CSCI-A 201",
+              "CSCI-A 202"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:major",
+          "note": "The A201/A202 route requires manual sequence review."
+        },
+        {
+          "id": "systems",
+          "title": "Introduction to software systems",
+          "options": [
+            [
+              "CSCI-C 212"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:major",
+          "note": ""
+        },
+        {
+          "id": "discrete",
+          "title": "Discrete structures",
+          "options": [
+            [
+              "CSCI-C 241"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:major",
+          "note": ""
+        },
+        {
+          "id": "structures",
+          "title": "Data structures",
+          "options": [
+            [
+              "CSCI-C 343"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:major",
+          "note": ""
+        },
+        {
+          "id": "career",
+          "title": "Career development",
+          "options": [
+            [
+              "CSCI-Y 395"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:major",
+          "note": ""
+        },
+        {
+          "id": "algorithms",
+          "title": "Specialization: algorithms",
+          "options": [
+            [
+              "CSCI-B 403"
+            ],
+            [
+              "CSCI-B 405"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:specialization",
+          "note": ""
+        },
+        {
+          "id": "database",
+          "title": "Specialization: database concepts",
+          "options": [
+            [
+              "CSCI-B 461"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:specialization",
+          "note": ""
+        },
+        {
+          "id": "mining-ml",
+          "title": "Specialization: data mining or machine learning",
+          "options": [
+            [
+              "CSCI-B 365"
+            ],
+            [
+              "CSCI-B 455"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:specialization",
+          "note": ""
+        },
+        {
+          "id": "ds-elective",
+          "title": "Specialization: additional elective",
+          "options": [
+            [
+              "CSCI-B 351"
+            ],
+            [
+              "CSCI-B 365"
+            ],
+            [
+              "CSCI-B 455"
+            ],
+            [
+              "CSCI-C 311"
+            ],
+            [
+              "CSCI-P 434"
+            ],
+            [
+              "CSCI-P 462"
+            ],
+            [
+              "DSCI-D 321"
+            ],
+            [
+              "DSCI-D 351"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:specialization",
+          "note": "Must be different from the mining/ML selection. GenAI B490 requires topic verification and is not automated."
+        },
+        {
+          "id": "theory-stats",
+          "title": "Specialization: theory, verification, or statistics",
+          "options": [
+            [
+              "CSCI-B 401"
+            ],
+            [
+              "CSCI-P 415"
+            ],
+            [
+              "STAT-S 350"
+            ],
+            [
+              "MATH-M 365"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:specialization",
+          "note": ""
+        },
+        {
+          "id": "calculus",
+          "title": "Mathematical science: Calculus I",
+          "options": [
+            [
+              "MATH-M 211"
+            ]
+          ],
+          "count": 1,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:major",
+          "note": ""
+        },
+        {
+          "id": "math-choice",
+          "title": "Mathematical science: two additional courses",
+          "options": [
+            [
+              "MATH-M 212"
+            ],
+            [
+              "MATH-M 301"
+            ],
+            [
+              "MATH-M 303"
+            ],
+            [
+              "MATH-M 311"
+            ],
+            [
+              "MATH-M 365"
+            ],
+            [
+              "MATH-T 336"
+            ],
+            [
+              "MATH-T 403"
+            ],
+            [
+              "ECON-E 370"
+            ],
+            [
+              "PHIL-P 251"
+            ],
+            [
+              "STAT-S 350"
+            ],
+            [
+              "STAT-S 352"
+            ],
+            [
+              "STAT-S 330"
+            ]
+          ],
+          "count": 2,
+          "allocation_group": "major-slots",
+          "source_id": "2026-2027:major",
+          "note": "Math courses cannot also fill specialization slots. Other MATH-M 300/400-level courses are matched by code."
+        },
+        {
+          "id": "gened",
+          "title": "General education and course designations",
+          "options": [],
+          "count": 1,
+          "allocation_group": null,
+          "source_id": "2026-2027:basic",
+          "note": "Term-specific designations, world language/culture options, residence and overlap rules require an official audit review.",
+          "review_required": true
+        },
+        {
+          "id": "school",
+          "title": "Luddy natural science, diversity, intensive writing",
+          "options": [],
+          "count": 1,
+          "allocation_group": null,
+          "source_id": "2026-2027:major",
+          "note": "School requirements are not yet automated. Natural science rules differ by bulletin year.",
+          "review_required": true
+        },
+        {
+          "id": "credit-audit",
+          "title": "Total/major credits, GPA, residence, exceptions",
+          "options": [],
+          "count": 1,
+          "allocation_group": null,
+          "source_id": "2026-2027:basic",
+          "note": "120 total credits; 30 credits at the 300–400 level; 45 major credits including 26 at 300+; GPA and residence require a complete reviewed record. Aggregate and repeat-credit policies are not certified in this MVP.",
+          "review_required": true
+        }
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "code": "CSCI-C 200",
+      "title": "Introduction to Computers and Programming",
+      "credits": 4,
+      "year": "2024-2025",
+      "prerequisites": [],
+      "tags": [
+        "programming"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 211",
+      "title": "Introduction to Computer Science",
+      "credits": 4,
+      "year": "2024-2025",
+      "prerequisites": [],
+      "tags": [
+        "programming"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-A 201",
+      "title": "Introduction to Programming I",
+      "credits": 4,
+      "year": "2024-2025",
+      "prerequisites": [],
+      "tags": [
+        "programming"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-A 202",
+      "title": "Introduction to Programming II",
+      "credits": 4,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-A 201",
+          "CSCI-A 304"
+        ]
+      ],
+      "tags": [
+        "programming"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 212",
+      "title": "Introduction to Software Systems",
+      "credits": 4,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 200",
+          "CSCI-C 211"
+        ]
+      ],
+      "tags": [
+        "software"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 241",
+      "title": "Discrete Structures for Computer Science",
+      "credits": 3,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 200",
+          "CSCI-C 211"
+        ]
+      ],
+      "tags": [
+        "mathematics"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 343",
+      "title": "Data Structures",
+      "credits": 4,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 212"
+        ],
+        [
+          "CSCI-C 241"
+        ]
+      ],
+      "tags": [
+        "algorithms",
+        "software"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-Y 395",
+      "title": "Career Development for CSCI Majors",
+      "credits": 1,
+      "year": "2024-2025",
+      "prerequisites": [],
+      "tags": [
+        "career"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 351",
+      "title": "Introduction to Artificial Intelligence",
+      "credits": 3,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 200",
+          "CSCI-C 211"
+        ]
+      ],
+      "tags": [
+        "ai",
+        "machine learning"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 365",
+      "title": "Introduction to Data Analysis and Mining",
+      "credits": 3,
+      "year": "2024-2025",
+      "prerequisites": [],
+      "tags": [
+        "data science",
+        "machine learning",
+        "finance"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": "Programming experience is recommended."
+    },
+    {
+      "code": "CSCI-B 401",
+      "title": "Fundamentals of Computing Theory",
+      "credits": 3,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 212"
+        ],
+        [
+          "CSCI-C 241"
+        ]
+      ],
+      "tags": [
+        "theory"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 403",
+      "title": "Introduction to Algorithm Design and Analysis",
+      "credits": 3,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 241"
+        ],
+        [
+          "CSCI-A 310",
+          "CSCI-C 343"
+        ],
+        [
+          "MATH-M 212"
+        ]
+      ],
+      "tags": [
+        "algorithms"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 405",
+      "title": "Applied Algorithms",
+      "credits": 3,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 343"
+        ]
+      ],
+      "tags": [
+        "algorithms"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 455",
+      "title": "Principles of Machine Learning",
+      "credits": 3,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "MATH-M 211"
+        ],
+        [
+          "CSCI-C 200",
+          "CSCI-C 211"
+        ]
+      ],
+      "tags": [
+        "machine learning",
+        "ai",
+        "finance"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 461",
+      "title": "Database Concepts",
+      "credits": 3,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 241"
+        ],
+        [
+          "CSCI-A 310",
+          "CSCI-C 343"
+        ]
+      ],
+      "tags": [
+        "data science",
+        "databases"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 311",
+      "title": "Programming Languages",
+      "credits": 4,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 212"
+        ],
+        [
+          "CSCI-C 241"
+        ]
+      ],
+      "tags": [
+        "software",
+        "theory"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 322",
+      "title": "Object-Oriented Software Methods",
+      "credits": 4,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 212"
+        ]
+      ],
+      "tags": [
+        "software"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 335",
+      "title": "Computer Structures",
+      "credits": 4,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 212"
+        ],
+        [
+          "CSCI-C 241"
+        ],
+        [
+          "CSCI-C 291"
+        ]
+      ],
+      "tags": [
+        "systems"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-P 415",
+      "title": "Introduction to Verification",
+      "credits": 3,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-C 311"
+        ]
+      ],
+      "tags": [
+        "theory",
+        "software"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-P 434",
+      "title": "Distributed Systems",
+      "credits": 4,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-A 310",
+          "CSCI-C 343"
+        ]
+      ],
+      "tags": [
+        "systems",
+        "databases"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-P 462",
+      "title": "Database Application Design and Implementation",
+      "credits": 3,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-B 461"
+        ]
+      ],
+      "tags": [
+        "data science",
+        "databases"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-P 465",
+      "title": "Software Engineering for Information Systems I",
+      "credits": 3,
+      "year": "2024-2025",
+      "prerequisites": [
+        [
+          "CSCI-A 310",
+          "CSCI-C 343"
+        ]
+      ],
+      "tags": [
+        "software"
+      ],
+      "source_id": "2024-2025:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "ECON-E 370",
+      "title": "ECON-E 370 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 211",
+      "title": "MATH-M 211 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 212",
+      "title": "MATH-M 212 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 301",
+      "title": "MATH-M 301 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 303",
+      "title": "MATH-M 303 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 311",
+      "title": "MATH-M 311 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 365",
+      "title": "MATH-M 365 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-T 336",
+      "title": "MATH-T 336 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-T 403",
+      "title": "MATH-T 403 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "PHIL-P 251",
+      "title": "PHIL-P 251 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "STAT-S 350",
+      "title": "STAT-S 350 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "STAT-S 352",
+      "title": "STAT-S 352 · catalog details pending",
+      "credits": null,
+      "year": "2024-2025",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2024-2025:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "CSCI-C 200",
+      "title": "Introduction to Computers and Programming",
+      "credits": 4,
+      "year": "2026-2027",
+      "prerequisites": [],
+      "tags": [
+        "programming"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 211",
+      "title": "Introduction to Computer Science",
+      "credits": 4,
+      "year": "2026-2027",
+      "prerequisites": [],
+      "tags": [
+        "programming"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-A 201",
+      "title": "Introduction to Programming I",
+      "credits": 4,
+      "year": "2026-2027",
+      "prerequisites": [],
+      "tags": [
+        "programming"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-A 202",
+      "title": "Introduction to Programming II",
+      "credits": 4,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-A 201",
+          "CSCI-A 304"
+        ]
+      ],
+      "tags": [
+        "programming"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 212",
+      "title": "Introduction to Software Systems",
+      "credits": 4,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 200",
+          "CSCI-C 211"
+        ]
+      ],
+      "tags": [
+        "software"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 241",
+      "title": "Discrete Structures for Computer Science",
+      "credits": 3,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 200",
+          "CSCI-C 211"
+        ]
+      ],
+      "tags": [
+        "mathematics"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 343",
+      "title": "Data Structures",
+      "credits": 4,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 212"
+        ],
+        [
+          "CSCI-C 241"
+        ]
+      ],
+      "tags": [
+        "algorithms",
+        "software"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-Y 395",
+      "title": "Career Development for CSCI Majors",
+      "credits": 1,
+      "year": "2026-2027",
+      "prerequisites": [],
+      "tags": [
+        "career"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 351",
+      "title": "Introduction to Artificial Intelligence",
+      "credits": 3,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 200",
+          "CSCI-C 211"
+        ]
+      ],
+      "tags": [
+        "ai",
+        "machine learning"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 365",
+      "title": "Introduction to Data Analysis and Mining",
+      "credits": 3,
+      "year": "2026-2027",
+      "prerequisites": [],
+      "tags": [
+        "data science",
+        "machine learning",
+        "finance"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": "Programming experience is recommended."
+    },
+    {
+      "code": "CSCI-B 401",
+      "title": "Fundamentals of Computing Theory",
+      "credits": 3,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 212"
+        ],
+        [
+          "CSCI-C 241"
+        ]
+      ],
+      "tags": [
+        "theory"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 403",
+      "title": "Introduction to Algorithm Design and Analysis",
+      "credits": 3,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 241"
+        ],
+        [
+          "CSCI-A 310",
+          "CSCI-C 343"
+        ],
+        [
+          "MATH-M 212"
+        ]
+      ],
+      "tags": [
+        "algorithms"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 405",
+      "title": "Applied Algorithms",
+      "credits": 3,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 343"
+        ]
+      ],
+      "tags": [
+        "algorithms"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 455",
+      "title": "Principles of Machine Learning",
+      "credits": 3,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "MATH-M 211"
+        ],
+        [
+          "CSCI-C 200",
+          "CSCI-C 211"
+        ]
+      ],
+      "tags": [
+        "machine learning",
+        "ai",
+        "finance"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-B 461",
+      "title": "Database Concepts",
+      "credits": 3,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 241"
+        ],
+        [
+          "CSCI-A 310",
+          "CSCI-C 343"
+        ]
+      ],
+      "tags": [
+        "data science",
+        "databases"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 311",
+      "title": "Programming Languages",
+      "credits": 4,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 212"
+        ],
+        [
+          "CSCI-C 241"
+        ]
+      ],
+      "tags": [
+        "software",
+        "theory"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 322",
+      "title": "Object-Oriented Software Methods",
+      "credits": 4,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 212"
+        ]
+      ],
+      "tags": [
+        "software"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-C 335",
+      "title": "Computer Structures",
+      "credits": 4,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 212"
+        ],
+        [
+          "CSCI-C 241"
+        ],
+        [
+          "CSCI-C 291"
+        ]
+      ],
+      "tags": [
+        "systems"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-P 415",
+      "title": "Introduction to Verification",
+      "credits": 3,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-C 311"
+        ]
+      ],
+      "tags": [
+        "theory",
+        "software"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-P 434",
+      "title": "Distributed Systems",
+      "credits": 4,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-A 310",
+          "CSCI-C 343"
+        ]
+      ],
+      "tags": [
+        "systems",
+        "databases"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-P 462",
+      "title": "Database Application Design and Implementation",
+      "credits": 3,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-B 461"
+        ]
+      ],
+      "tags": [
+        "data science",
+        "databases"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "CSCI-P 465",
+      "title": "Software Engineering for Information Systems I",
+      "credits": 3,
+      "year": "2026-2027",
+      "prerequisites": [
+        [
+          "CSCI-A 310",
+          "CSCI-C 343"
+        ]
+      ],
+      "tags": [
+        "software"
+      ],
+      "source_id": "2026-2027:courses",
+      "prerequisite_note": ""
+    },
+    {
+      "code": "DSCI-D 321",
+      "title": "DSCI-D 321 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "DSCI-D 351",
+      "title": "DSCI-D 351 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "ECON-E 370",
+      "title": "ECON-E 370 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 211",
+      "title": "MATH-M 211 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 212",
+      "title": "MATH-M 212 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 301",
+      "title": "MATH-M 301 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 303",
+      "title": "MATH-M 303 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 311",
+      "title": "MATH-M 311 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-M 365",
+      "title": "MATH-M 365 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-T 336",
+      "title": "MATH-T 336 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "MATH-T 403",
+      "title": "MATH-T 403 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "PHIL-P 251",
+      "title": "PHIL-P 251 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "STAT-S 330",
+      "title": "STAT-S 330 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "STAT-S 350",
+      "title": "STAT-S 350 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    },
+    {
+      "code": "STAT-S 352",
+      "title": "STAT-S 352 · catalog details pending",
+      "credits": null,
+      "year": "2026-2027",
+      "prerequisites": null,
+      "tags": [],
+      "source_id": "2026-2027:major",
+      "prerequisite_note": "Verify the current course description before enrolling."
+    }
+  ],
+  "sources": [
+    {
+      "id": "2024-2025:major",
+      "title": "CS degree and major requirements",
+      "year": "2024-2025",
+      "school": "Luddy",
+      "campus": "Bloomington",
+      "url": "https://bulletins.iu.edu/iub/sice/2024-2025/undergraduate/degree-programs/bs-computer-science/luddy-degree-major-req.shtml",
+      "checked_at": "2026-12-02",
+      "review_status": "seed-reviewed",
+      "kind": "major",
+      "fingerprint": "1de6399ae887cdeff23f0d7b0145646cc19a98ada037be1c04d67afdfa777ec4"
+    },
+    {
+      "id": "2024-2025:specialization",
+      "title": "CS Data Science specialization",
+      "year": "2024-2025",
+      "school": "Luddy",
+      "campus": "Bloomington",
+      "url": "https://bulletins.iu.edu/iub/sice/2024-2025/undergraduate/degree-programs/bs-computer-science/data-science.shtml",
+      "checked_at": "2026-12-02",
+      "review_status": "seed-reviewed",
+      "kind": "specialization",
+      "fingerprint": "f6512c399d1a4a8ecd2d5e523386e21a415da604a72edd79c42319146450963f"
+    },
+    {
+      "id": "2024-2025:basic",
+      "title": "CS basic degree requirements",
+      "year": "2024-2025",
+      "school": "Luddy",
+      "campus": "Bloomington",
+      "url": "https://bulletins.iu.edu/iub/sice/2024-2025/undergraduate/degree-programs/bs-computer-science/basic-degree-req.shtml",
+      "checked_at": "2026-12-02",
+      "review_status": "seed-reviewed",
+      "kind": "basic",
+      "fingerprint": "22a62c481c460cf21cfb2b17e446fb26986a0e793e7f5f74726ab0c9b19c2021"
+    },
+    {
+      "id": "2024-2025:courses",
+      "title": "Computer Science course catalog",
+      "year": "2024-2025",
+      "school": "Luddy",
+      "campus": "Bloomington",
+      "url": "https://bulletins.iu.edu/iub/sice/2024-2025/undergraduate/courses/computer-science.shtml",
+      "checked_at": "2026-12-02",
+      "review_status": "seed-reviewed",
+      "kind": "courses",
+      "fingerprint": "4e168144010ca582b3c54954c7bf790e810ab96c15d6d5eb6c53075c12fa8106"
+    },
+    {
+      "id": "2026-2027:major",
+      "title": "CS degree and major requirements",
+      "year": "2026-2027",
+      "school": "Luddy",
+      "campus": "Bloomington",
+      "url": "https://bulletins.iu.edu/iub/sice/2026-2027/undergraduate/degree-programs/bs-computer-science/luddy-degree-major-req.shtml",
+      "checked_at": "2026-12-02",
+      "review_status": "seed-reviewed",
+      "kind": "major",
+      "fingerprint": "48db8762d8a4b1a25200aca783a08766dd96f290416ef92b933c3ae6278bc37b"
+    },
+    {
+      "id": "2026-2027:specialization",
+      "title": "CS Data Science specialization",
+      "year": "2026-2027",
+      "school": "Luddy",
+      "campus": "Bloomington",
+      "url": "https://bulletins.iu.edu/iub/sice/2026-2027/undergraduate/degree-programs/bs-computer-science/data-science.shtml",
+      "checked_at": "2026-12-02",
+      "review_status": "seed-reviewed",
+      "kind": "specialization",
+      "fingerprint": "c24b2ef14e05d185ee6dcc27743fe7e27d192f66356a6c20c70ef9728ee082a6"
+    },
+    {
+      "id": "2026-2027:basic",
+      "title": "CS basic degree requirements",
+      "year": "2026-2027",
+      "school": "Luddy",
+      "campus": "Bloomington",
+      "url": "https://bulletins.iu.edu/iub/sice/2026-2027/undergraduate/degree-programs/bs-computer-science/basic-degree-req.shtml",
+      "checked_at": "2026-12-02",
+      "review_status": "seed-reviewed",
+      "kind": "basic",
+      "fingerprint": "11e71eb324720a9b4dbc04cb5491b32e5b80b238731a1280557462e88d102419"
+    },
+    {
+      "id": "2026-2027:courses",
+      "title": "Computer Science course catalog",
+      "year": "2026-2027",
+      "school": "Luddy",
+      "campus": "Bloomington",
+      "url": "https://bulletins.iu.edu/iub/sice/2026-2027/undergraduate/courses/computer-science.shtml",
+      "checked_at": "2026-12-02",
+      "review_status": "seed-reviewed",
+      "kind": "courses",
+      "fingerprint": "2f460ffe49581f6f05a25fef64b3920e7b7bcda129b60432e8890a46ffbe3a83"
+    },
+    {
+      "id": "2024-2025:gened",
+      "title": "IUB Common Ground requirements",
+      "year": "2024-2025",
+      "school": "General Education",
+      "campus": "Bloomington",
+      "url": "https://bulletins.iu.edu/iub/general-education/2024-2025/requirements/index.shtml",
+      "checked_at": "2026-12-02",
+      "review_status": "reference-only",
+      "kind": "gened",
+      "fingerprint": "91967a29b54e42e58368322c716e45649adcdf9c4d2ecea5105746661253a7b8"
+    }
+  ],
+  "chunks": [
+    {
+      "id": "iub-cs-ds-2024-2025:intro",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:major",
+      "title": "Introductory programming",
+      "text": "Introductory programming.  Options: CSCI-C 200; CSCI-C 211",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:systems",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:major",
+      "title": "Introduction to software systems",
+      "text": "Introduction to software systems.  Options: CSCI-C 212",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:discrete",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:major",
+      "title": "Discrete structures",
+      "text": "Discrete structures.  Options: CSCI-C 241",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:structures",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:major",
+      "title": "Data structures",
+      "text": "Data structures.  Options: CSCI-C 343",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:career",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:major",
+      "title": "Career development",
+      "text": "Career development.  Options: CSCI-Y 395",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:algorithms",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:specialization",
+      "title": "Specialization: algorithms",
+      "text": "Specialization: algorithms.  Options: CSCI-B 403",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:database",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:specialization",
+      "title": "Specialization: database concepts",
+      "text": "Specialization: database concepts.  Options: CSCI-B 461",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:mining-ml",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:specialization",
+      "title": "Specialization: data mining or machine learning",
+      "text": "Specialization: data mining or machine learning.  Options: CSCI-B 365; CSCI-B 455",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:ds-elective",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:specialization",
+      "title": "Specialization: additional elective",
+      "text": "Specialization: additional elective. Must be different from the mining/ML selection. GenAI B490 requires topic verification and is not automated. Options: CSCI-B 351; CSCI-B 365; CSCI-B 455; CSCI-C 311; CSCI-P 434; CSCI-P 462",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:theory-stats",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:specialization",
+      "title": "Specialization: theory, verification, or statistics",
+      "text": "Specialization: theory, verification, or statistics.  Options: CSCI-B 401; CSCI-P 415; STAT-S 350",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:calculus",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:major",
+      "title": "Mathematical science: Calculus I",
+      "text": "Mathematical science: Calculus I.  Options: MATH-M 211",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:math-choice",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:major",
+      "title": "Mathematical science: two additional courses",
+      "text": "Mathematical science: two additional courses. Math courses cannot also fill specialization slots. Other MATH-M 300/400-level courses are matched by code. Options: MATH-M 212; MATH-M 301; MATH-M 303; MATH-M 311; MATH-M 365; MATH-T 336; MATH-T 403; ECON-E 370; PHIL-P 251; STAT-S 350; STAT-S 352",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:gened",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:basic",
+      "title": "General education and course designations",
+      "text": "General education and course designations. Term-specific designations, world language/culture options, residence and overlap rules require an official audit review. Options: ",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:school",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:major",
+      "title": "Luddy natural science, diversity, intensive writing",
+      "text": "Luddy natural science, diversity, intensive writing. School requirements are not yet automated. Natural science rules differ by bulletin year. Options: ",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2024-2025:credit-audit",
+      "program_id": "iub-cs-ds-2024-2025",
+      "year": "2024-2025",
+      "source_id": "2024-2025:basic",
+      "title": "Total/major credits, GPA, residence, exceptions",
+      "text": "Total/major credits, GPA, residence, exceptions. 120 total credits; 30 credits at the 300–400 level; 45 major credits including 26 at 300+; GPA and residence require a complete reviewed record. Aggregate and repeat-credit policies are not certified in this MVP. Options: ",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:intro",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:major",
+      "title": "Introductory programming",
+      "text": "Introductory programming. The A201/A202 route requires manual sequence review. Options: CSCI-C 200; CSCI-C 211; CSCI-A 201 + CSCI-A 202",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:systems",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:major",
+      "title": "Introduction to software systems",
+      "text": "Introduction to software systems.  Options: CSCI-C 212",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:discrete",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:major",
+      "title": "Discrete structures",
+      "text": "Discrete structures.  Options: CSCI-C 241",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:structures",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:major",
+      "title": "Data structures",
+      "text": "Data structures.  Options: CSCI-C 343",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:career",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:major",
+      "title": "Career development",
+      "text": "Career development.  Options: CSCI-Y 395",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:algorithms",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:specialization",
+      "title": "Specialization: algorithms",
+      "text": "Specialization: algorithms.  Options: CSCI-B 403; CSCI-B 405",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:database",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:specialization",
+      "title": "Specialization: database concepts",
+      "text": "Specialization: database concepts.  Options: CSCI-B 461",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:mining-ml",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:specialization",
+      "title": "Specialization: data mining or machine learning",
+      "text": "Specialization: data mining or machine learning.  Options: CSCI-B 365; CSCI-B 455",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:ds-elective",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:specialization",
+      "title": "Specialization: additional elective",
+      "text": "Specialization: additional elective. Must be different from the mining/ML selection. GenAI B490 requires topic verification and is not automated. Options: CSCI-B 351; CSCI-B 365; CSCI-B 455; CSCI-C 311; CSCI-P 434; CSCI-P 462; DSCI-D 321; DSCI-D 351",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:theory-stats",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:specialization",
+      "title": "Specialization: theory, verification, or statistics",
+      "text": "Specialization: theory, verification, or statistics.  Options: CSCI-B 401; CSCI-P 415; STAT-S 350; MATH-M 365",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:calculus",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:major",
+      "title": "Mathematical science: Calculus I",
+      "text": "Mathematical science: Calculus I.  Options: MATH-M 211",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:math-choice",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:major",
+      "title": "Mathematical science: two additional courses",
+      "text": "Mathematical science: two additional courses. Math courses cannot also fill specialization slots. Other MATH-M 300/400-level courses are matched by code. Options: MATH-M 212; MATH-M 301; MATH-M 303; MATH-M 311; MATH-M 365; MATH-T 336; MATH-T 403; ECON-E 370; PHIL-P 251; STAT-S 350; STAT-S 352; STAT-S 330",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:gened",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:basic",
+      "title": "General education and course designations",
+      "text": "General education and course designations. Term-specific designations, world language/culture options, residence and overlap rules require an official audit review. Options: ",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:school",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:major",
+      "title": "Luddy natural science, diversity, intensive writing",
+      "text": "Luddy natural science, diversity, intensive writing. School requirements are not yet automated. Natural science rules differ by bulletin year. Options: ",
+      "review_status": "seed-reviewed"
+    },
+    {
+      "id": "iub-cs-ds-2026-2027:credit-audit",
+      "program_id": "iub-cs-ds-2026-2027",
+      "year": "2026-2027",
+      "source_id": "2026-2027:basic",
+      "title": "Total/major credits, GPA, residence, exceptions",
+      "text": "Total/major credits, GPA, residence, exceptions. 120 total credits; 30 credits at the 300–400 level; 45 major credits including 26 at 300+; GPA and residence require a complete reviewed record. Aggregate and repeat-credit policies are not certified in this MVP. Options: ",
+      "review_status": "seed-reviewed"
+    }
+  ],
+  "directory": [
+    {
+      "school": "Luddy",
+      "year": "2024-2025",
+      "url": "https://bulletins.iu.edu/iub/sice/2024-2025/index.shtml"
+    },
+    {
+      "school": "Luddy",
+      "year": "2026-2027",
+      "url": "https://bulletins.iu.edu/iub/sice/2026-2027/index.shtml"
+    },
+    {
+      "school": "College of Arts and Sciences",
+      "year": "2026-2027",
+      "url": "https://bulletin.college.indiana.edu/?bulletin_term=4268"
+    },
+    {
+      "school": "Kelley",
+      "year": "2026-2027",
+      "url": "https://bulletin.kelley.iu.edu/Undergrad/About"
+    },
+    {
+      "school": "Education",
+      "year": "2026-2027",
+      "url": "https://bulletins.iu.edu/iub/educ-ugrad/2026-2027/index.shtml"
+    },
+    {
+      "school": "Jacobs Music",
+      "year": "2026-2027",
+      "url": "https://bulletins.iu.edu/iub/music/2026-2027/index.shtml"
+    },
+    {
+      "school": "O'Neill",
+      "year": "2026-2027",
+      "url": "https://bulletins.iu.edu/iu/spea-ugrad/2026-2027/index.shtml"
+    },
+    {
+      "school": "Public Health",
+      "year": "2026-2027",
+      "url": "https://bulletins.iu.edu/iub/phb/2026-2027/index.shtml"
+    },
+    {
+      "school": "General Education",
+      "year": "2024-2025",
+      "url": "https://bulletins.iu.edu/iub/general-education/2024-2025/requirements/index.shtml"
+    }
+  ]
+}
