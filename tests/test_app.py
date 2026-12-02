@@ -59,6 +59,7 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(self.client.request("/api/state")["status"], 401)
         self.assertEqual(self.client.request("/../advising/storage.py")["status"], 401)
 
+<<<<<<< HEAD
     def test_registration_uses_explicit_kelley_pathway(self):
         pid="iub-kelley-finbsb-2024-2025"
         result=self.client.request('/api/register','POST',dict(email='finance@example.com',password='test-password-only-123',program_id=pid))
@@ -78,6 +79,8 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(result['status'],200)
         self.assertIn('; Secure',result['headers']['Set-Cookie'])
 
+=======
+>>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
     def test_account_registration_session_cookie_and_login(self):
         result = self.client.register("student@example.com")
         self.assertEqual(result["status"], 200)

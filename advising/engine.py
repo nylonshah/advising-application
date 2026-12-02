@@ -45,6 +45,7 @@ def validate_history(rows):
         origin = row.get("origin", "iu")
         if origin not in {"iu", "transfer", "ap_ib"}:
             raise ValueError("Invalid credit origin.")
+<<<<<<< HEAD
         campus = row.get("campus", "unknown")
         if campus not in {"unknown", "bloomington", "other_iu", "external"}:
             raise ValueError("Invalid campus.")
@@ -52,6 +53,9 @@ def validate_history(rows):
         if confirmed not in {"", "C", "C-", "D-"}:
             raise ValueError("Invalid minimum-grade confirmation.")
         clean.append(dict(code=code, grade=grade, credits=credit, status=status, term=str(row.get("term", ""))[:40], origin=origin, topic=str(row.get("topic", ""))[:160], campus=campus, confirmed_min_grade=confirmed))
+=======
+        clean.append(dict(code=code, grade=grade, credits=credit, status=status, term=str(row.get("term", ""))[:40], origin=origin, topic=str(row.get("topic", ""))[:160]))
+>>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
     return clean
 
 
@@ -64,7 +68,11 @@ def _maps(rows):
         if row["status"] == "completed" and GRADES.get(row["grade"], -1) >= 1.7:
             if code not in completed or GRADES[row["grade"]] > GRADES[completed[code]["grade"]]:
                 completed[code] = row
+<<<<<<< HEAD
         elif row["status"] == "in_progress" or (row["status"] == "completed" and row["grade"] in {"", "I", "NR"} and GRADES.get(row.get("confirmed_min_grade"), -1) >= 1.7):
+=======
+        elif row["status"] == "in_progress":
+>>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
             conditional[code] = row
     return completed, conditional
 
@@ -73,7 +81,11 @@ def history_readiness(rows):
     """A saved record is not necessarily sufficient evidence for planning."""
     missing = [dict(code=r["code"], row=index+1, reason="Completed course has no final grade.")
                for index, r in enumerate(rows)
+<<<<<<< HEAD
                if r["status"] == "completed" and r["origin"] == "iu" and r["grade"] in {"", "I", "NR"} and not r.get("confirmed_min_grade")]
+=======
+               if r["status"] == "completed" and r["origin"] == "iu" and r["grade"] in {"", "I", "NR"}]
+>>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
     return dict(can_generate=not missing, missing_grade_count=len(missing), issues=missing)
 
 
@@ -144,17 +156,23 @@ def _allocate(requirements, completed, conditional):
 def evaluate(catalog, program_id, rows):
     program = catalog.program(program_id)
     rows = validate_history(rows)
+<<<<<<< HEAD
     if program.get("engine") == "pathway-v1":
         from .pathways import assess
         return assess(catalog, program, rows)
+=======
+>>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
     completed, conditional = _maps(rows)
     allocation = _allocate(program["requirements"], completed, conditional)
     results = []
     for req, bundle in zip(program["requirements"], allocation):
         score, used, done, matched = bundle
         status = "review" if req.get("review_required") else "complete" if done >= req["count"] else "conditional" if matched >= req["count"] else "remaining"
+<<<<<<< HEAD
         if status == "conditional" and all(c in completed or conditional[c]["status"] == "completed" for c in used):
             status = "provisional"
+=======
+>>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
         results.append(dict(req, status=status, matched=sorted(used), completed_count=done, matched_count=matched, remaining_count=max(0, req["count"]-matched)))
     warnings = []
     if any(r["origin"] != "iu" for r in rows):
@@ -171,8 +189,12 @@ def evaluate(catalog, program_id, rows):
         if r["origin"] == "iu" and r["status"] == "completed" and GRADES.get(r["grade"], -1) > 0 and r["credits"]:
             key = "intro-equivalence" if canonical(r["code"]) in {"CSCI-C 200", "CSCI-C 211"} else canonical(r["code"])
             earned[key] = max(earned.get(key, 0), r["credits"])
+<<<<<<< HEAD
     from .gened import assess as gened_assess
     return dict(program=program, requirements=results, complete=sum(r["status"] == "complete" for r in results), automated=sum(not r.get("review_required", False) for r in results), recorded_credit_subtotal=sum(earned.values()), warnings=warnings, readiness=history_readiness(rows), coverage="partial", graduation_verified=False, gened=gened_assess(catalog, program, rows))
+=======
+    return dict(program=program, requirements=results, complete=sum(r["status"] == "complete" for r in results), automated=sum(not r.get("review_required", False) for r in results), recorded_credit_subtotal=sum(earned.values()), warnings=warnings, readiness=history_readiness(rows), coverage="partial", graduation_verified=False)
+>>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
 
 
 def term_order(term):
@@ -193,7 +215,11 @@ def eligibility(course, rows, target_term=None):
             continue
         if any(c in conditional for c in group):
             is_conditional = True
+<<<<<<< HEAD
             reasons.append("Requires successful completion or final grade confirmation of " + " or ".join(group) + " before enrollment.")
+=======
+            reasons.append("Requires successful completion of " + " or ".join(group) + " before the planned term.")
+>>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
         else:
             reasons.append("Missing prerequisite: " + " or ".join(group))
     if any(reason.startswith("Missing") for reason in reasons):
@@ -205,9 +231,12 @@ def eligibility(course, rows, target_term=None):
 
 def recommend(catalog, program_id, rows, preferences, offerings=None):
     rows = validate_history(rows)
+<<<<<<< HEAD
     if catalog.program(program_id).get("engine") == "pathway-v1":
         from .pathways import recommend as pathway_recommend
         return pathway_recommend(catalog, catalog.program(program_id), rows, preferences, offerings)
+=======
+>>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
     assessment = evaluate(catalog, program_id, rows)
     if not assessment["readiness"]["can_generate"]:
         count = assessment["readiness"]["missing_grade_count"]
