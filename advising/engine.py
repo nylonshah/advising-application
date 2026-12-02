@@ -63,6 +63,14 @@ def _maps(rows):
     return completed, conditional
 
 
+def history_readiness(rows):
+    """A saved record is not necessarily sufficient evidence for planning."""
+    missing = [dict(code=r["code"], row=index+1, reason="Completed course has no final grade.")
+               for index, r in enumerate(rows)
+               if r["status"] == "completed" and r["origin"] == "iu" and r["grade"] in {"", "I", "NR"}]
+    return dict(can_generate=not missing, missing_grade_count=len(missing), issues=missing)
+
+
 def requirement_options(requirement, codes):
     options = copy.deepcopy(requirement["options"])
     if requirement["id"] == "math-choice":
@@ -152,7 +160,7 @@ def evaluate(catalog, program_id, rows):
         if r["origin"] == "iu" and r["status"] == "completed" and GRADES.get(r["grade"], -1) > 0 and r["credits"]:
             key = "intro-equivalence" if canonical(r["code"]) in {"CSCI-C 200", "CSCI-C 211"} else canonical(r["code"])
             earned[key] = max(earned.get(key, 0), r["credits"])
-    return dict(program=program, requirements=results, complete=sum(r["status"] == "complete" for r in results), automated=sum(not r.get("review_required", False) for r in results), recorded_credit_subtotal=sum(earned.values()), warnings=warnings, coverage="partial", graduation_verified=False)
+    return dict(program=program, requirements=results, complete=sum(r["status"] == "complete" for r in results), automated=sum(not r.get("review_required", False) for r in results), recorded_credit_subtotal=sum(earned.values()), warnings=warnings, readiness=history_readiness(rows), coverage="partial", graduation_verified=False)
 
 
 def term_order(term):
@@ -184,17 +192,29 @@ def eligibility(course, rows, target_term=None):
 
 
 def recommend(catalog, program_id, rows, preferences, offerings=None):
+    rows = validate_history(rows)
     assessment = evaluate(catalog, program_id, rows)
+    if not assessment["readiness"]["can_generate"]:
+        count = assessment["readiness"]["missing_grade_count"]
+        return dict(plans=[], candidates=[], blocked=[], assessment=assessment, generation_blocked=True,
+                    empty_reason="{} completed course{} lack final grades. Your course list is saved, but those courses cannot be checked yet. Add their actual grades, or correct their status if they are still in progress. No grades have been assumed.".format(count, "s" if count != 1 else ""),
+                    rule_version=assessment["program"]["version"])
     courses = catalog.courses(program_id)
     completed, conditional = _maps(rows)
     already = set(completed) | set(conditional)
+    # A recorded pass/external award is not permission to recommend a retake.
+    # Exclude it from new-course suggestions while its applicability is reviewed.
+    recorded = {canonical(r["code"]) for r in rows
+                if r["status"] in {"completed", "in_progress", "planned"}
+                and (r["origin"] != "iu" or r["grade"] not in GRADES or GRADES[r["grade"]] >= 1.7)}
+    reserved = already | recorded
     excluded = set(preferences.get("excluded", []))
     interest = preferences.get("interests", "").lower()
     min_credit, max_credit = preferences.get("min_credits", 12), preferences.get("max_credits", 15)
     offering_map = {o["code"]: o for o in (offerings or []) if o["term"] == preferences.get("term")}
     candidates, blocked = [], []
     for code, course in courses.items():
-        if canonical(code) in already or code in excluded or (code in {"CSCI-C 200", "CSCI-C 211"} and already & {"CSCI-C 200", "CSCI-C 211"}):
+        if canonical(code) in reserved or code in excluded or (code in {"CSCI-C 200", "CSCI-C 211"} and reserved & {"CSCI-C 200", "CSCI-C 211"}):
             continue
         targets = [r for r in assessment["requirements"] if not r.get("review_required") and r["status"] not in {"complete", "conditional"} and any(code in o for o in requirement_options(r, {code}))]
         if not targets:
@@ -228,7 +248,15 @@ def recommend(catalog, program_id, rows, preferences, offerings=None):
             if units < n:
                 continue
             score = units*100 + sum(c["score"] for c in combo) - (0 if total >= min_credit else 1000 + (min_credit-total)*10)
-            plans.append(dict(courses=list(combo), credits=total, score=score, meets_credit_target=total>=min_credit))
+            allocated_courses = []
+            for c in combo:
+                assigned = [r["title"] for r in projection["requirements"] if c["code"] in r["matched"]]
+                planned = dict(c, assigned_requirements=assigned)
+                planned["reason"] = "Allocated to " + "; ".join(assigned) + "."
+                if "Matches your interests." in c["reason"]:
+                    planned["reason"] += " Matches your interests."
+                allocated_courses.append(planned)
+            plans.append(dict(courses=allocated_courses, credits=total, score=score, meets_credit_target=total>=min_credit))
     plans.sort(key=lambda p: (-p["score"], abs(p["credits"]-min_credit), [c["code"] for c in p["courses"]]))
     picked = []
     for p in plans:
@@ -245,4 +273,4 @@ def recommend(catalog, program_id, rows, preferences, offerings=None):
             picked.append(p)
             if len(picked) == 2:
                 break
-    return dict(plans=picked, candidates=candidates, blocked=blocked, assessment=assessment, empty_reason="No checked requirement-advancing combination is available. Review prerequisites, exclusions, and unresolved electives." if not picked else "", rule_version=assessment["program"]["version"])
+    return dict(plans=picked, candidates=candidates, blocked=blocked, assessment=assessment, generation_blocked=False, empty_reason="No checked requirement-advancing combination is available. Review prerequisites, exclusions, and unresolved electives." if not picked else "", rule_version=assessment["program"]["version"])

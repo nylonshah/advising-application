@@ -167,3 +167,15 @@ class AccountFlowTests(unittest.TestCase):
         state["preferences"]["max_credits"] = 40
         self.assertEqual(self.client.request("/api/state", "PUT", state)["status"], 400)
         self.assertEqual(self.client.request("/api/state")["body"]["courses"], [])
+
+    def test_saved_missing_grade_record_is_preserved_but_generation_is_paused(self):
+        self.client.register("student@example.com")
+        state = example_state()
+        for row in state["courses"]:
+            row["grade"], row["status"] = "", "completed"
+        self.assertEqual(self.client.request("/api/state", "PUT", state)["status"], 200)
+        result = self.client.request("/api/recommend", "POST", {})
+        self.assertEqual(result["status"], 200)
+        self.assertTrue(result["body"]["generation_blocked"])
+        self.assertEqual(len(self.client.request("/api/state")["body"]["courses"]), 7)
+        self.assertTrue(all(not c["grade"] for c in self.client.request("/api/state")["body"]["courses"]))

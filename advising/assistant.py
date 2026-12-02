@@ -59,6 +59,8 @@ def answer(catalog, state, question, use_ai=False):
     if not parts:
         parts = ["I do not have a reviewed answer to that question for your selected pathway. Try a course code, 'What requirements are left?', or a requirement name. Other degrees, minors and exceptions need additional bulletin data."]
     caveat = "This is a partial course-planning assessment. General education, school requirements, GPA, residence, exceptions and term offerings still need review; graduation is not verified."
+    if not assessment["readiness"]["can_generate"]:
+        parts.insert(0, "Your saved record contains {} completed courses without final grades. The progress check cannot confirm these courses, and semester generation is paused until their grades or statuses are corrected.".format(assessment["readiness"]["missing_grade_count"]))
     text = "\n\n".join(parts+[caveat])
     mode, notice = "source-backed", None
     if use_ai:
