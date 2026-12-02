@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local student records, private exports and unreviewed source downloads
+instance/
+*.sqlite3
+*.sqlite3-*
+data/staging/
+data/offerings.json
+.env.*
+!.env.example
