@@ -137,3 +137,40 @@ class AcademicRulesTests(unittest.TestCase):
         self.assertEqual(result["coverage"], "partial")
         self.assertFalse(result["graduation_verified"])
         self.assertEqual(sum(r["status"] == "review" for r in result["requirements"]), 3)
+
+    def test_missing_grades_pause_generation_instead_of_recommending_taken_courses(self):
+        state = example_state()
+        for row in state["courses"]:
+            row["grade"] = ""
+            row["status"] = "completed"
+        result = recommend(self.catalog, self.current, state["courses"], state["preferences"])
+        self.assertTrue(result["generation_blocked"])
+        self.assertEqual(result["assessment"]["readiness"]["missing_grade_count"], 7)
+        self.assertFalse(result["plans"])
+        self.assertFalse(result["candidates"])
+
+    def test_correcting_grades_restores_generation(self):
+        state = example_state()
+        result = recommend(self.catalog, self.current, state["courses"], state["preferences"])
+        self.assertTrue(result["assessment"]["readiness"]["can_generate"])
+        self.assertTrue(result["plans"])
+
+    def test_recorded_external_or_pass_credit_is_not_a_new_course_suggestion(self):
+        state = example_state()
+        state["courses"].extend([course("CSCI-B 365", origin="transfer"), course("CSCI-B 351", grade="P")])
+        result = recommend(self.catalog, self.current, state["courses"], state["preferences"])
+        self.assertFalse({"CSCI-B 365", "CSCI-B 351"} & {c["code"] for c in result["candidates"]})
+
+    def test_planned_courses_not_recommended_as_new(self):
+        state = example_state()
+        state["courses"].append(course("CSCI-B 455", grade="", status="planned"))
+        result = recommend(self.catalog, self.current, state["courses"], state["preferences"])
+        self.assertNotIn("CSCI-B 455", {c["code"] for c in result["candidates"]})
+
+    def test_plan_reasons_name_actual_allocations(self):
+        state = example_state()
+        result = recommend(self.catalog, self.current, state["courses"], state["preferences"])
+        for plan in result["plans"]:
+            for row in plan["courses"]:
+                self.assertEqual(len(row["assigned_requirements"]), 1)
+                self.assertIn(row["assigned_requirements"][0], row["reason"])

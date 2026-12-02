@@ -77,6 +77,10 @@ class BulletinAndImportTests(unittest.TestCase):
         result = answer(self.catalog, example_state(), "Can STAT-S 350 count twice?")
         self.assertIn("cannot fill two slots", result["answer"])
 
+    def test_code_only_import_warns_that_generation_needs_grade_evidence(self):
+        result = parse_history("CSCI-C 200\nCSCI-C 212", {})
+        self.assertTrue(any("2 completed courses lack final grades" in w for w in result["warnings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,3 +13,5 @@
 @media print{body{background:white}.sidebar,.topbar,.demo-banner,.page-head .btn,.plan-actions,.no-print,#toast{display:none!important}.shell,.planner-layout,.conversation-layout,.grid-main{display:block}.content{padding:0}.card,.plan-card{box-shadow:none;break-inside:avoid}.planner-layout>aside{display:none}.plan-card{margin-bottom:25px}.plan-warning{font-size:10px}.page-head h1{font-size:28px}a{color:inherit}.course-row{break-inside:avoid}}
 
 .mt12{margin-top:12px}.mt15{margin-top:15px}.mt18{margin-top:18px}.mt20{margin-top:20px}.mb0{margin-bottom:0}.mb20{margin-bottom:20px}.full-width{width:100%}
+
+select.cell.missing-grade{border-color:#b58b44;background:#fff8eb}

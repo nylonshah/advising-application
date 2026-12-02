@@ -8,7 +8,11 @@ python3 scripts/seed_catalog.py
 git diff --check
 ```
 
-GitHub Actions also checks deterministic seed output on Python 3.9, 3.12 and 3.13, and validates JavaScript syntax with Node. The application itself needs no Node packages. The development environment used for the initial build has no Node runtime and blocks listening sockets, so local automated API verification uses direct WSGI requests rather than a live HTTP server. JavaScript syntax was checked locally with the installed JavaScriptCore runtime. Live browser previews are also blocked by the environment, so visual and hosted/browser-to-server verification remain separate checks before inviting friends.
+GitHub Actions also checks deterministic seed output on Python 3.9, 3.12 and 3.13, and validates JavaScript syntax with Node. The application itself needs no Node packages. The restricted command runner cannot start a listening server, so automated API verification uses direct WSGI requests. JavaScript syntax is checked locally with the installed JavaScriptCore runtime.
+
+On December 2, the user-started server at `http://127.0.0.1:8000` became accessible in the in-app browser. A separate synthetic account was used to verify registration, course-list-only import/confirmation/save, visible missing-grade feedback, paused generation, generation with a complete example record, the in-app save-plan naming dialog, saved-plan persistence through sign-out/sign-in, and a source-backed B455 prerequisite question. The final inspected browser state had no console errors or warnings. The user's original course record was left unchanged.
+
+The running Python process predated the latest backend fixes. Browser validation exercised the updated frontend against that existing server; the changed Python readiness checks and allocated-course explanations were tested through fresh in-process requests. Restart `python3 server.py` once to load Python changes before retesting the updated backend over HTTP. The app has no automatic Python hot reload.
 
 Tests cover year-specific requirements, OR/AND prerequisites, minimum grades, honors equivalencies, in-progress conditions, transfers, missing grades, duplicate attempts, global allocation/no double counting, malformed imports, candidate filtering, credit bounds, unknown policies, optional AI failure, account isolation, CSRF/origin checks, optimistic record revisions, server-side saved-plan validation, exports and account deletion.
 

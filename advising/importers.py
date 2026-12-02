@@ -51,6 +51,9 @@ def parse_history(text, courses):
                 warnings.append("Line {}: {}".format(n, exc))
     if len(rows) > 300:
         raise ValueError("Import at most 300 courses at a time.")
+    missing = sum(r["status"] == "completed" and r["origin"] == "iu" and r["grade"] in {"", "I", "NR"} for r in rows)
+    if missing:
+        warnings.insert(0, "{} completed course{} lack final grades. You may save the list, but must add actual grades or correct course statuses before generating a plan. No grades have been assumed.".format(missing, "s" if missing != 1 else ""))
     return dict(courses=rows, warnings=warnings, requires_confirmation=True)
 
 

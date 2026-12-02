@@ -36,7 +36,7 @@ CSCI-C 212, A-, 4, Spring 2025
 CSCI-C 343, IP, 4, Fall 2026
 ```
 
-Or upload CSV with `code,grade,credits,status,term,origin` columns; see [example courses](data/example_courses.csv). A missing grade remains unknown. The preview never saves history until the student confirms and saves it.
+Or upload CSV with `code,grade,credits,status,term,origin` columns; see [example courses](data/example_courses.csv). A missing grade remains unknown. The preview never saves history until the student confirms and saves it. Completed IU courses with missing final grades pause plan generation and appear in a correction notice; enter actual grades or correct the status to in progress. Saving a course list does not imply its requirements have been verified.
 
 ## Bulletin storage
 
@@ -85,6 +85,7 @@ Set `APP_ORIGIN=https://your-domain.example`, `COOKIE_SECURE=1`, `INVITE_CODE`, 
 - `tests/`: academic regression cases and in-process WSGI journeys.
 - [Build requirements and data architecture](docs/BUILD_REQUIREMENTS.md)
 - [Validation and manual testing](docs/TESTING.md)
+- [Roadmap for GenEd, Kelley, O'Neill and broader IUB coverage](docs/IUB_EXPANSION_PLAN.md)
 - [Longer-term development plan](DEVELOPMENT_PLAN.md)
 
 Independent prototype; not affiliated with Indiana University.
