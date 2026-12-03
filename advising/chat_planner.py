@@ -275,8 +275,9 @@ def chat(catalog,state,question,history,plans,offerings,budget):
                     output=dict(error=str(exc),instruction='No change was made. Correct the request or explain the missing evidence.')
                 messages.append(dict(role='tool',tool_call_id=call['id'],content=json.dumps(output)[:14000]))
         raise ValueError('Tool budget reached.')
-    except (urllib.error.URLError,TimeoutError,ValueError,KeyError,TypeError,IndexError,json.JSONDecodeError):
+    except (urllib.error.URLError,TimeoutError,ValueError,KeyError,TypeError,IndexError,json.JSONDecodeError) as exc:
         from .assistant import answer
         fallback=answer(catalog,state,question)
-        fallback.update(notice='The free AI service is busy, unavailable, or could not produce a checked answer. Showing source-backed results; no planning changes were made.',proposal=None)
+        cause = ('Gemini returned HTTP '+str(exc.code)+'. ') if isinstance(exc,urllib.error.HTTPError) else ''
+        fallback.update(notice=cause+'The free AI service is busy, unavailable, or could not produce a checked answer. Showing source-backed results; no planning changes were made.',proposal=None)
         return fallback
