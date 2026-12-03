@@ -59,6 +59,52 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(self.client.request("/api/state")["status"], 401)
         self.assertEqual(self.client.request("/../advising/storage.py")["status"], 401)
 
+    def prepare_chat_proposal(self):
+        self.client.register('chat@example.com')
+        state=example_state()
+        state['revision']=self.client.request('/api/state')['body']['revision']
+        state=self.client.request('/api/state','PUT',state)['body']
+        proposal=dict(revision=state['revision'],changes=dict(course_codes=['CSCI-B 455'],term='Spring 2027',name='Chat draft',explanation='Advance Data Science.'))
+        result=dict(answer='Review and apply this draft.',mode='Groq advisor',notice=None,sources=[],matches=[],proposal=proposal)
+        with patch.dict('os.environ',{'GROQ_API_KEY':'synthetic-test'}),patch('advising.chat_planner.chat',return_value=result):
+            response=self.client.request('/api/ask','POST',dict(question='Plan my semester',use_ai=True,consent=True))
+        self.assertEqual(response['status'],200)
+        return response['body']['message_id']
+
+    def test_chat_changes_require_apply_and_are_idempotent(self):
+        mid=self.prepare_chat_proposal()
+        self.assertEqual(self.client.request('/api/plans')['body']['plans'],[])
+        result=self.client.request('/api/chat/apply','POST',dict(message_id=mid))
+        self.assertEqual(result['status'],200)
+        again=self.client.request('/api/chat/apply','POST',dict(message_id=mid))
+        self.assertEqual(again['status'],200)
+        self.assertTrue(again['body']['already_applied'])
+        self.assertEqual(len(self.client.request('/api/plans')['body']['plans']),1)
+        self.assertTrue(self.client.request('/api/conversations')['body']['messages'][-1]['applied'])
+
+    def test_chat_proposals_are_user_scoped_and_csrf_protected(self):
+        mid=self.prepare_chat_proposal()
+        self.assertEqual(self.client.request('/api/chat/apply','POST',dict(message_id=mid),csrf=False)['status'],403)
+        other=Client(self.application);other.register('other-chat@example.com')
+        self.assertEqual(other.request('/api/chat/apply','POST',dict(message_id=mid))['status'],400)
+        self.assertEqual(other.request('/api/plans')['body']['plans'],[])
+
+    def test_chat_proposal_rejects_stale_student_revision(self):
+        mid=self.prepare_chat_proposal()
+        state=self.client.request('/api/state')['body']
+        state['preferences']['min_credits']=9
+        self.assertEqual(self.client.request('/api/state','PUT',state)['status'],200)
+        result=self.client.request('/api/chat/apply','POST',dict(message_id=mid))
+        self.assertEqual(result['status'],400)
+        self.assertEqual(self.client.request('/api/plans')['body']['plans'],[])
+
+    def test_groq_context_requires_student_consent(self):
+        self.client.register('consent@example.com')
+        with patch.dict('os.environ',{'GROQ_API_KEY':'synthetic-test'}),patch('advising.chat_planner.chat') as chat:
+            response=self.client.request('/api/ask','POST',dict(question='Plan my semester',use_ai=True,consent=False))
+        self.assertEqual(response['status'],400)
+        chat.assert_not_called()
+
     def test_registration_uses_explicit_kelley_pathway(self):
         pid="iub-kelley-finbsb-2024-2025"
         result=self.client.request('/api/register','POST',dict(email='finance@example.com',password='test-password-only-123',program_id=pid))

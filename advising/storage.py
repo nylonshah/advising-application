@@ -56,6 +56,10 @@ class Store:
                   body TEXT NOT NULL, created REAL NOT NULL);
                 CREATE TABLE IF NOT EXISTS rate_limits (
                   bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL);
+                CREATE TABLE IF NOT EXISTS chat_applications (
+                  message_id INTEGER PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+                  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                  plan_id INTEGER REFERENCES plans(id) ON DELETE SET NULL, created REAL NOT NULL);
             """)
         if not self.postgres and self.path != ":memory:":
             os.chmod(self.path, 0o600)
@@ -149,8 +153,43 @@ class Store:
         with self.connect() as db:
             if question is not None:
                 db.execute("INSERT INTO conversations(user_id,question,answer,created) VALUES(?,?,?,?)", (user_id, question, json.dumps(result), time.time()))
-            rows = db.execute("SELECT question,answer,created FROM conversations WHERE user_id=? ORDER BY id DESC LIMIT 20", (user_id,)).fetchall()
-        return [dict(question=r["question"], response=json.loads(r["answer"]), created=r["created"]) for r in reversed(rows)]
+            rows = db.execute("SELECT c.id,c.question,c.answer,c.created,a.message_id AS applied FROM conversations c LEFT JOIN chat_applications a ON a.message_id=c.id AND a.user_id=c.user_id WHERE c.user_id=? ORDER BY c.id DESC LIMIT 20", (user_id,)).fetchall()
+        return [dict(id=r["id"], question=r["question"], response=json.loads(r["answer"]), created=r["created"],applied=bool(r['applied'])) for r in reversed(rows)]
+
+    def chat_proposal(self, user_id, message_id):
+        with self.connect() as db:
+            row=db.execute('SELECT answer FROM conversations WHERE id=? AND user_id=?',(message_id,user_id)).fetchone()
+        if not row:
+            raise ValueError('This proposal is not in your workspace.')
+        proposal=json.loads(row['answer']).get('proposal')
+        if not proposal:
+            raise ValueError('This message has no planning changes to apply.')
+        return proposal
+
+    def apply_chat_proposal(self,user_id,message_id,checked):
+        """Account-scoped, idempotent, atomic plan/preferences update."""
+        with self.connect() as db:
+            previous=db.execute('SELECT plan_id FROM chat_applications WHERE message_id=? AND user_id=?',(message_id,user_id)).fetchone()
+            if previous:return dict(plan_id=previous['plan_id'],already_applied=True)
+            current=db.execute('SELECT payload,revision FROM student_state WHERE user_id=?',(user_id,)).fetchone()
+            if current['revision']!=checked['revision']:
+                raise ValueError('Your record changed. Ask Pathway for an updated proposal before applying this one.')
+            state=json.loads(current['payload']);state['preferences']=checked['preferences']
+            changed=db.execute('UPDATE student_state SET payload=?,revision=revision+1 WHERE user_id=? AND revision=?',
+                (json.dumps(state),user_id,current['revision'])).rowcount
+            if changed!=1:raise ValueError('Your record changed in another tab. Refresh and ask for an updated proposal.')
+            state['revision']=current['revision']+1
+            plan_id=checked['changes'].get('plan_id')
+            if checked['plan']:
+                params=(checked['name'],json.dumps(state),json.dumps(checked['plan']))
+                if plan_id is not None:
+                    changed=db.execute('UPDATE plans SET name=?,snapshot=?,result=? WHERE id=? AND user_id=?',params+(plan_id,user_id)).rowcount
+                    if changed!=1:raise ValueError('This plan is no longer available in your workspace.')
+                else:
+                    plan_id=db.execute('INSERT INTO plans(user_id,name,snapshot,result,created) VALUES(?,?,?,?,?)',
+                        (user_id,)+params+(time.time(),)).lastrowid
+            db.execute('INSERT INTO chat_applications(message_id,user_id,plan_id,created) VALUES(?,?,?,?)',(message_id,user_id,plan_id,time.time()))
+        return dict(plan_id=plan_id,already_applied=False)
 
     def feedback(self, user_id, body):
         with self.connect() as db:

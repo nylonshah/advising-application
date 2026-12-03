@@ -61,9 +61,19 @@ python3 scripts/import_offerings.py /path/to/reviewed-offerings.csv \
 
 This is an owner-operated import of a reviewed list, not an automatic parser for every Registrar spreadsheet. Without it, offering status stays unknown. It never represents live seat availability.
 
-## Optional AI
+## Conversational AI planning
 
-Set `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment to enable consented explanations through the OpenAI Responses API. A `.env.example` lists configuration; the application does not automatically load `.env` files. The model receives a limited academic summary and selected source summaries, with no account name/email and `store: false`. Configure provider retention settings deliberately. The deterministic checker remains authoritative and works if AI fails.
+Ask Pathway is the primary workspace. Students ask questions, compare courses,
+review proposed plan/preferences changes, then Apply to save. Course history and
+profile pages supply editable context. My plan links to IU Stellic for official
+verification and self-service enrollment.
+
+The pilot integrates Groq's quota-limited Free API with local planning tools.
+Set `GROQ_API_KEY` directly in Render; optional `GROQ_MODEL` defaults to
+`openai/gpt-oss-120b`. Student consent is required before academic context is sent.
+The model prepares changes; application code validates them and the student applies
+them. Outages/quota exhaustion fall back to source-backed answers without writes.
+See [chat advisor setup and boundaries](docs/CHAT_ADVISOR.md).
 
 ## Hosting for a small invited pilot
 

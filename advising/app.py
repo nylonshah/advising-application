@@ -172,7 +172,8 @@ class Application:
         if method != "GET" and not hmac.compare_digest(env.get("HTTP_X_CSRF_TOKEN", ""), session["csrf"]):
             raise HTTPError("403 Forbidden", "Your session changed. Refresh and try again.")
         if method == "GET" and path == "/api/me":
-            return "200 OK", dict(user={"email": session["email"]}, csrf=session["csrf"], ai_configured=bool(os.environ.get("OPENAI_API_KEY") and os.environ.get("OPENAI_MODEL")), invite_only=bool(os.environ.get("INVITE_CODE"))), []
+            from .chat_planner import configured
+            return "200 OK", dict(user={"email": session["email"]}, csrf=session["csrf"], ai_configured=configured(), ai_provider="Groq", invite_only=bool(os.environ.get("INVITE_CODE"))), []
         if method == "POST" and path == "/api/logout":
             self.store.logout(token)
             return "200 OK", {"ok": True}, [self.cookie(expire=True)]
@@ -227,9 +228,26 @@ class Application:
             if use_ai and data.get("consent") is not True:
                 raise ValueError("Consent is required before sending academic context to the AI provider.")
             state = self.store.state(uid)
-            result = answer(self.catalog.for_state(state), state, data.get("question"), use_ai)
-            self.store.conversation(uid, data["question"], result)
+            from .chat_planner import chat, configured
+            if use_ai and configured():
+                def budget():
+                    return (not self.store.limited('ai:global',int(os.environ.get('GROQ_HOURLY_REQUEST_LIMIT','60')))
+                            and not self.store.limited('ai:global-day',int(os.environ.get('GROQ_DAILY_REQUEST_LIMIT','300')),86400))
+                result=chat(self.catalog.for_state(state),state,data.get('question'),self.store.conversation(uid),self.store.plans(uid),self.offerings(),budget)
+            else:
+                result = answer(self.catalog.for_state(state), state, data.get("question"))
+                if use_ai:result['notice']='The AI advisor is not configured yet. Showing source-backed results.'
+            messages=self.store.conversation(uid, data["question"], result)
+            result['message_id']=messages[-1]['id']
             return "200 OK", result, []
+        if method == 'POST' and path == '/api/chat/apply':
+            message_id=self.body(env).get('message_id')
+            if type(message_id) is not int:raise ValueError('Select a proposal from your conversation.')
+            proposal=self.store.chat_proposal(uid,message_id)
+            state=self.store.state(uid)
+            from .chat_planner import validate_proposal
+            checked=validate_proposal(self.catalog.for_state(state),state,proposal,self.store.plans(uid),self.offerings())
+            return '200 OK',self.store.apply_chat_proposal(uid,message_id,checked),[]
         if method == "POST" and path == "/api/feedback":
             body = self.body(env).get("body")
             if not isinstance(body, str) or not 3 <= len(body.strip()) <= 2000:
