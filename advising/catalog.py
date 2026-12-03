@@ -14,6 +14,16 @@ class Catalog:
                 extra = json.loads(extra_path.read_text())
                 for key in ("programs", "sources", "courses"):
                     self.data[key].extend(extra[key])
+                for program in extra["programs"]:
+                    if program["school"] == "O'Neill":
+                        for rule in program["requirements"]:
+                            title = rule["title"]
+                            if len(title) > 100 or "Iterative" in title or "index.html" in title:
+                                if len(rule["options"]) > 1:
+                                    category = "Oral communication" if "Oral Communication" in title else "Analytical courses" if "Analytical" in title else "Major elective courses"
+                                    rule["title"] = category + " · choose " + str(rule["count"])
+                                elif rule["options"]:
+                                    rule["title"] = "Required course · " + " / ".join(c for option in rule["options"] for c in option)
                 self.data["gened_approvals"] = extra["gened_approvals"]
                 self.data["co_majors"] = extra["co_majors"]
                 for p in extra["programs"]:
