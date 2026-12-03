@@ -111,7 +111,7 @@ class Application:
         revision = data.get("revision")
         if not isinstance(revision, int) or isinstance(revision, bool):
             raise ValueError("Refresh your record before saving.")
-        state = dict(program_id=program_id, courses=validate_history(data.get("courses")), preferences=preferences, co_major_id=data.get("co_major_id") or None)
+        state = dict(program_id=program_id, courses=validate_history(data.get("courses")), preferences=preferences, co_major_id=data.get("co_major_id") or None, profile_configured=data.get("profile_configured", True))
         self.catalog.for_state(state)
         return state, revision
 
@@ -153,6 +153,7 @@ class Application:
             if selected:
                 initial = self.store.state(uid)
                 initial["program_id"] = selected["id"]
+                initial["profile_configured"] = True
                 self.store.save_state(uid, initial, initial["revision"])
             # Revoke an existing browser session when changing accounts.
             cookies = SimpleCookie()

@@ -66,6 +66,20 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(self.client.request('/api/state')['body']['program_id'],pid)
         self.assertEqual(self.client.request('/api/progress')['body']['gened']['total'],7)
 
+    def test_signup_needs_no_pathway_and_profile_can_be_changed(self):
+        self.assertEqual(self.client.register('onboarding@example.com')['status'],200)
+        state=self.client.request('/api/state')['body']
+        self.assertFalse(state['profile_configured'])
+        state.update(program_id='iub-kelley-finbsb-2024-2025',profile_configured=True)
+        saved=self.client.request('/api/state','PUT',state)
+        self.assertEqual(saved['status'],200)
+        self.assertTrue(saved['body']['profile_configured'])
+        state=saved['body']
+        state['program_id']='iub-oneill-management-2025-2026'
+        changed=self.client.request('/api/state','PUT',state)
+        self.assertEqual(changed['status'],200)
+        self.assertEqual(changed['body']['program_id'],state['program_id'])
+
     def test_invalid_pathway_does_not_create_account(self):
         result=self.client.request('/api/register','POST',dict(email='invalid@example.com',password='test-password-only-123',program_id='invalid'))
         self.assertEqual(result['status'],400)

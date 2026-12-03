@@ -14,7 +14,7 @@ PASSWORD_ROUNDS = 600000
 
 
 def default_state():
-    return dict(program_id=DEFAULT_PROGRAM, courses=[], preferences=dict(term="Spring 2027", min_credits=12, max_credits=15, interests="", excluded=[]), revision=0)
+    return dict(program_id=DEFAULT_PROGRAM, profile_configured=False, courses=[], preferences=dict(term="Spring 2027", min_credits=12, max_credits=15, interests="", excluded=[]), revision=0)
 
 
 def password_hash(password, salt=None):
