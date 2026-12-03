@@ -7,36 +7,18 @@ https://stellic.iu.edu/ to verify their official audit and enroll themselves.
 
 ## Provider choice
 
-The invited pilot uses Groq's Free plan with `openai/gpt-oss-120b`, a production
-model supporting local function calling. Free access is quota-limited, shared
-across the owner's project and not an unlimited production commitment. Inspect
-current organization limits in Groq Console; keep billing disabled for the $0 pilot.
-Gemini has a free tier too, but unpaid-service data use makes it a less suitable
-starting choice for student academic context. Recheck terms before broad launch.
+The testing integration uses Gemini 2.5 Flash-Lite through Google's OpenAI-compatible endpoint. Free-tier quotas depend on the project. Keep billing disabled for $0 testing.
 
-Official references reviewed December 3, 2026:
-- https://console.groq.com/docs/billing-faqs
-- https://console.groq.com/docs/models
-- https://console.groq.com/docs/tool-use/local-tool-calling
-- https://console.groq.com/docs/rate-limits
-- https://console.groq.com/docs/your-data
-- https://ai.google.dev/gemini-api/docs/pricing
-- https://studentsuccess.iu.edu/stellic/index.html
+**Synthetic records only:** Google's unpaid-service terms prohibit submitting sensitive, confidential or personal information and allow human review/product improvement. This configuration is for testing, not a real-student pilot. Students must explicitly accept the testing disclosure for each signed-in session. Account email and stored exact grades are excluded, but that does not make real academic history suitable for the free service.
 
 ## Enable in Render
 
-1. Create a free Groq account. Leave the organization on the Free plan.
-2. Create an API key yourself and place it directly in Render's environment as
-   `GROQ_API_KEY`. Never paste it into chat, a GitHub file or a client-side setting.
-3. Optional: set `GROQ_MODEL` (default `openai/gpt-oss-120b`).
-4. Save/redeploy. Sign in to Pathway, accept the per-conversation AI disclosure,
-   then ask it to prepare a semester plan. Verify that a proposed-changes card
-   appears and that no plan is written until Apply.
-5. Check Groq's Data Controls, including zero-data-retention options. Inference
-   content is not retained by default, with documented reliability/abuse exceptions.
+Set `GEMINI_API_KEY` directly in Render, never in chat or source control, then redeploy. Optional `GEMINI_MODEL` defaults to `gemini-2.5-flash-lite`. No additional SDK is required. No automatic paid fallback is enabled. Test with a synthetic account, ask for a draft, and apply it explicitly.
 
-No additional Python dependency is needed. API requests go only to Groq's fixed
-HTTPS chat-completions endpoint. The provider key never reaches a browser.
+References:
+- https://ai.google.dev/gemini-api/docs/openai
+- https://ai.google.dev/gemini-api/docs/pricing
+- https://ai.google.dev/gemini-api/terms
 
 ## Tools and write boundaries
 
@@ -61,8 +43,8 @@ to the authenticated user and are included in account deletion/export behavior.
 Up to four model calls and four tools per round; bounded request bodies, history,
 response tokens and network timeouts. Initial checked semester facts reduce extra
 round-trips. Defaults: 60 provider requests/hour and 300/day shared across the app,
-plus the existing student question limit. Configure `GROQ_HOURLY_REQUEST_LIMIT`
-and `GROQ_DAILY_REQUEST_LIMIT` to lower these caps. Provider limits may be lower.
+plus the existing student question limit. Configure `GEMINI_HOURLY_REQUEST_LIMIT`
+and `GEMINI_DAILY_REQUEST_LIMIT` to lower these caps. Provider limits may be lower.
 
 There is no automatic paid fallback or automatic upgrade. On quota/provider/tool
 failure, return deterministic source-backed results and discard the pending model

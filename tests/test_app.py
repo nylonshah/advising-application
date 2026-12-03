@@ -65,8 +65,8 @@ class AccountFlowTests(unittest.TestCase):
         state['revision']=self.client.request('/api/state')['body']['revision']
         state=self.client.request('/api/state','PUT',state)['body']
         proposal=dict(revision=state['revision'],changes=dict(course_codes=['CSCI-B 455'],term='Spring 2027',name='Chat draft',explanation='Advance Data Science.'))
-        result=dict(answer='Review and apply this draft.',mode='Groq advisor',notice=None,sources=[],matches=[],proposal=proposal)
-        with patch.dict('os.environ',{'GROQ_API_KEY':'synthetic-test'}),patch('advising.chat_planner.chat',return_value=result):
+        result=dict(answer='Review and apply this draft.',mode='Gemini advisor',notice=None,sources=[],matches=[],proposal=proposal)
+        with patch.dict('os.environ',{'GEMINI_API_KEY':'synthetic-test'}),patch('advising.chat_planner.chat',return_value=result):
             response=self.client.request('/api/ask','POST',dict(question='Plan my semester',use_ai=True,consent=True))
         self.assertEqual(response['status'],200)
         return response['body']['message_id']
@@ -100,7 +100,7 @@ class AccountFlowTests(unittest.TestCase):
 
     def test_groq_context_requires_student_consent(self):
         self.client.register('consent@example.com')
-        with patch.dict('os.environ',{'GROQ_API_KEY':'synthetic-test'}),patch('advising.chat_planner.chat') as chat:
+        with patch.dict('os.environ',{'GEMINI_API_KEY':'synthetic-test'}),patch('advising.chat_planner.chat') as chat:
             response=self.client.request('/api/ask','POST',dict(question='Plan my semester',use_ai=True,consent=False))
         self.assertEqual(response['status'],400)
         chat.assert_not_called()

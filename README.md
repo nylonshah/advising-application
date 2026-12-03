@@ -68,9 +68,9 @@ review proposed plan/preferences changes, then Apply to save. Course history and
 profile pages supply editable context. My plan links to IU Stellic for official
 verification and self-service enrollment.
 
-The pilot integrates Groq's quota-limited Free API with local planning tools.
-Set `GROQ_API_KEY` directly in Render; optional `GROQ_MODEL` defaults to
-`openai/gpt-oss-120b`. Student consent is required before academic context is sent.
+Synthetic testing uses Gemini's quota-limited free API with local planning tools. Do not submit real student records to the unpaid service.
+Set `GEMINI_API_KEY` directly in Render; optional `GEMINI_MODEL` defaults to
+`gemini-2.5-flash-lite`. Student consent is required before academic context is sent.
 The model prepares changes; application code validates them and the student applies
 them. Outages/quota exhaustion fall back to source-backed answers without writes.
 See [chat advisor setup and boundaries](docs/CHAT_ADVISOR.md).

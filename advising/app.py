@@ -173,7 +173,7 @@ class Application:
             raise HTTPError("403 Forbidden", "Your session changed. Refresh and try again.")
         if method == "GET" and path == "/api/me":
             from .chat_planner import configured
-            return "200 OK", dict(user={"email": session["email"]}, csrf=session["csrf"], ai_configured=configured(), ai_provider="Groq", invite_only=bool(os.environ.get("INVITE_CODE"))), []
+            return "200 OK", dict(user={"email": session["email"]}, csrf=session["csrf"], ai_configured=configured(), ai_provider="Gemini", invite_only=bool(os.environ.get("INVITE_CODE"))), []
         if method == "POST" and path == "/api/logout":
             self.store.logout(token)
             return "200 OK", {"ok": True}, [self.cookie(expire=True)]
@@ -231,8 +231,8 @@ class Application:
             from .chat_planner import chat, configured
             if use_ai and configured():
                 def budget():
-                    return (not self.store.limited('ai:global',int(os.environ.get('GROQ_HOURLY_REQUEST_LIMIT','60')))
-                            and not self.store.limited('ai:global-day',int(os.environ.get('GROQ_DAILY_REQUEST_LIMIT','300')),86400))
+                    return (not self.store.limited('ai:global',int(os.environ.get('GEMINI_HOURLY_REQUEST_LIMIT','60')))
+                            and not self.store.limited('ai:global-day',int(os.environ.get('GEMINI_DAILY_REQUEST_LIMIT','300')),86400))
                 result=chat(self.catalog.for_state(state),state,data.get('question'),self.store.conversation(uid),self.store.plans(uid),self.offerings(),budget)
             else:
                 result = answer(self.catalog.for_state(state), state, data.get("question"))

@@ -19,6 +19,22 @@ class ChatPlannerTests(unittest.TestCase):
     def proposal(self,**changes):
         return dict(revision=3,changes=dict(dict(course_codes=['CSCI-B 455'],term='Spring 2027',name='My semester',explanation='Advance the remaining Data Science requirement.'),**changes))
 
+    def test_gemini_request_uses_server_key_and_compatible_payload(self):
+        from advising.chat_planner import request_model, ENDPOINT
+        from unittest.mock import MagicMock
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=json.dumps(dict(choices=[dict(finish_reason='stop',message=dict(role='assistant',content='Hello'))])).encode()
+        with patch.dict('os.environ',{'GEMINI_API_KEY':'synthetic-key'}), patch('advising.chat_planner.urllib.request.urlopen',return_value=response) as send:
+            self.assertEqual(request_model([],[],lambda:True)['content'],'Hello')
+        req=send.call_args.args[0]
+        self.assertEqual(req.full_url,ENDPOINT)
+        self.assertIn('generativelanguage.googleapis.com',req.full_url)
+        self.assertEqual(req.get_header('Authorization'),'Bearer synthetic-key')
+        payload=json.loads(req.data)
+        self.assertEqual(payload['model'],'gemini-2.5-flash-lite')
+        self.assertEqual(payload['reasoning_effort'],'none')
+        self.assertNotIn('max_completion_tokens',payload)
+
     def test_proposal_runs_academic_checks_without_mutating_history(self):
         before=copy.deepcopy(self.state)
         checked=validate_proposal(self.catalog,self.state,self.proposal(),[])
@@ -58,7 +74,7 @@ class ChatPlannerTests(unittest.TestCase):
         responses=[dict(role='assistant',content=None,tool_calls=[dict(id='call1',type='function',function=dict(name='propose_changes',arguments=json.dumps(args)))]),dict(role='assistant',content='Review CSCI-B 455 and click Apply to save this draft.')]
         with patch('advising.chat_planner.request_model',side_effect=responses) as model:
             result=chat(self.catalog,self.state,'Prepare my next semester.',[],[],[],lambda:True)
-        self.assertEqual(result['mode'],'Groq advisor')
+        self.assertEqual(result['mode'],'Gemini advisor')
         self.assertEqual(result['proposal']['revision'],3)
         self.assertEqual(model.call_count,2)
 

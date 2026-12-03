@@ -1,4 +1,4 @@
-"""Groq tool-calling advisor. Tools prepare changes; students apply them.
+"""Gemini tool-calling advisor. Tools prepare changes; students apply them.
 
 The model cannot execute SQL, fetch arbitrary URLs, edit transcripts, enroll,
 or identify another student. Academic checks always run in application code.
@@ -13,12 +13,12 @@ import urllib.request
 
 from .engine import canonical, eligibility, evaluate, normalize_code, term_order
 
-MODEL = 'openai/gpt-oss-120b'
-ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions'
+MODEL = 'gemini-2.5-flash-lite'
+ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
 
 
 def configured():
-    return bool(os.environ.get('GROQ_API_KEY'))
+    return bool(os.environ.get('GEMINI_API_KEY'))
 
 
 def tool(name, description, properties=None, required=None):
@@ -217,11 +217,11 @@ class AdvisorTools:
 
 def request_model(messages,tools,budget):
     if not budget():raise ValueError('The shared free AI budget is temporarily exhausted.')
-    payload=dict(model=os.environ.get('GROQ_MODEL',MODEL),messages=messages,tools=tools,tool_choice='auto',
-                 temperature=.2,max_completion_tokens=1600)
-    if payload['model'].startswith('openai/gpt-oss'):payload['reasoning_effort']='low'
+    payload=dict(model=os.environ.get('GEMINI_MODEL',MODEL),messages=messages,tools=tools,tool_choice='auto',
+                 temperature=.2,max_tokens=2200)
+    payload['reasoning_effort']='none'
     req=urllib.request.Request(ENDPOINT,data=json.dumps(payload).encode(),headers={
-        'Authorization':'Bearer '+os.environ['GROQ_API_KEY'],'Content-Type':'application/json','User-Agent':'Pathway/0.3'})
+        'Authorization':'Bearer '+os.environ['GEMINI_API_KEY'],'Content-Type':'application/json','User-Agent':'Pathway/0.3'})
     with urllib.request.urlopen(req,timeout=18) as response:
         data=json.loads(response.read(150000))
     choice=data['choices'][0]
@@ -263,7 +263,7 @@ def chat(catalog,state,question,history,plans,offerings,budget):
                 if not isinstance(text,str) or not text.strip():raise ValueError('Empty model answer.')
                 mentioned=set(re.findall(r'\b[A-Z]{2,8}-[A-Z] \d{3}\b',text))
                 if mentioned-tools.seen:raise ValueError('Unverified model course.')
-                return dict(answer=text[:14000],mode='Groq advisor',notice=None,
+                return dict(answer=text[:14000],mode='Gemini advisor',notice=None,
                     sources=[catalog.sources[s] for s in sorted(tools.sources)][:10],matches=[],proposal=tools.proposal)
             if len(calls)>4:raise ValueError('Too many tool calls.')
             messages.append({k:result[k] for k in ['role','content','tool_calls'] if k in result})
