@@ -39,15 +39,11 @@ def answer(catalog, state, question, use_ai=False):
         code = normalize_code("{}-{} {}".format(*groups))
         course = catalog.courses(pid).get(code)
         if course:
-<<<<<<< HEAD
             if assessment["program"].get("engine") == "pathway-v1":
                 from .pathways import prerequisite_check
                 check = prerequisite_check(course, rows, state["preferences"]["term"])
             else:
                 check = eligibility(course, rows)
-=======
-            check = eligibility(course, rows)
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
             parts.append(code+" — "+course["title"]+". Prerequisite check: "+check["status"]+". "+" ".join(check["reasons"]))
             targets = [r for r in assessment["requirements"] if any(code in o for o in r["options"])]
             parts.append("Requirement options: "+("; ".join(r["title"] for r in targets) if targets else "No specific automated requirement slot in this bulletin."))
@@ -57,14 +53,11 @@ def answer(catalog, state, question, use_ai=False):
             source_ids.add(course["source_id"])
         else:
             parts.append(code+" is outside this reviewed catalog subset. Its prerequisites and applicability need review.")
-<<<<<<< HEAD
     if not parts and any(w in q for w in ("gened", "general education", "common ground")):
         gened = assessment["gened"]
         parts.append("GenEd Progress: {} of {} groups confirmed. {}".format(gened["complete"], gened["total"], "; ".join(r["title"]+": "+r["status"] for r in gened["requirements"])))
         parts.append(gened["note"])
         source_ids.update(c["source_id"] for r in gened["requirements"] for c in r["courses"])
-=======
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
     if not parts and any(w in q for w in ("remaining", "left", "next", "graduate", "progress")):
         remaining = [r["title"] for r in assessment["requirements"] if r["status"] == "remaining"]
         parts.append("Your confirmed record completes {} of {} automated requirement groups. Remaining groups: {}.".format(assessment["complete"], assessment["automated"], "; ".join(remaining) or "none within the automated subset"))
@@ -74,11 +67,7 @@ def answer(catalog, state, question, use_ai=False):
         parts = [c["text"] for c in chunks[:3]]
     if not parts:
         parts = ["I do not have a reviewed answer to that question for your selected pathway. Try a course code, 'What requirements are left?', or a requirement name. Other degrees, minors and exceptions need additional bulletin data."]
-<<<<<<< HEAD
     caveat = "This is a partial course-planning assessment. Unresolved school policies, equivalencies, GPA, residency exceptions and term offerings still need review; graduation is not verified."
-=======
-    caveat = "This is a partial course-planning assessment. General education, school requirements, GPA, residence, exceptions and term offerings still need review; graduation is not verified."
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
     if not assessment["readiness"]["can_generate"]:
         parts.insert(0, "Your saved record contains {} completed courses without final grades. The progress check cannot confirm these courses, and semester generation is paused until their grades or statuses are corrected.".format(assessment["readiness"]["missing_grade_count"]))
     text = "\n\n".join(parts+[caveat])

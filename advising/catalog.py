@@ -1,8 +1,5 @@
 import json
-<<<<<<< HEAD
 import copy
-=======
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,7 +8,6 @@ ROOT = Path(__file__).resolve().parents[1]
 class Catalog:
     def __init__(self, path=None):
         self.data = json.loads(Path(path or ROOT / "data/catalog.json").read_text())
-<<<<<<< HEAD
         if path is None:
             extra_path = ROOT / "data/iub_catalog.json"
             if extra_path.exists():
@@ -23,8 +19,6 @@ class Catalog:
                 for p in extra["programs"]:
                     for r in p["requirements"]:
                         self.data["chunks"].append(dict(id=p["id"]+":"+r["id"],program_id=p["id"],source_id=r["source_id"],title=r["title"],text=r["title"]+". Options: "+"; ".join(" + ".join(o) for o in r["options"])+". "+r.get("note","")))
-=======
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
         self.programs = {p["id"]: p for p in self.data["programs"]}
         self.sources = {s["id"]: s for s in self.data["sources"]}
 
@@ -35,7 +29,6 @@ class Catalog:
 
     def courses(self, program_id):
         year = self.program(program_id)["year"]
-<<<<<<< HEAD
         return self.courses_for_year(year)
 
     def courses_for_year(self, year):
@@ -60,9 +53,3 @@ class Catalog:
         result.programs = dict(self.programs)
         result.programs[program["id"]] = dict(program, requirements=program["requirements"]+co["requirements"], co_major=co["title"])
         return result
-=======
-        return {c["code"]: c for c in self.data["courses"] if c["year"] == year}
-
-    def public(self):
-        return self.data
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3

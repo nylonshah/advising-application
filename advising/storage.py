@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 """SQLite locally or PostgreSQL when hosted; every student query is user-scoped."""
-=======
-"""SQLite persistence. Every student query is scoped by authenticated user ID."""
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
 import hashlib
 import hmac
 import json
@@ -35,13 +31,9 @@ def password_matches(password, stored):
 class Store:
     def __init__(self, path):
         self.path = str(path)
-<<<<<<< HEAD
         self.postgres = self.path.startswith(("postgres://", "postgresql://"))
         if not self.postgres:
             Path(path).parent.mkdir(parents=True, exist_ok=True)
-=======
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
         with self.connect() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS users (
@@ -65,16 +57,11 @@ class Store:
                 CREATE TABLE IF NOT EXISTS rate_limits (
                   bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL);
             """)
-<<<<<<< HEAD
         if not self.postgres and self.path != ":memory:":
-=======
-        if self.path != ":memory:":
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
             os.chmod(self.path, 0o600)
 
     @contextmanager
     def connect(self):
-<<<<<<< HEAD
         if self.postgres:
             from .postgres import Connection
             db = Connection(self.path)
@@ -82,11 +69,6 @@ class Store:
             db = sqlite3.connect(self.path, timeout=10)
             db.row_factory = sqlite3.Row
             db.execute("PRAGMA foreign_keys=ON")
-=======
-        db = sqlite3.connect(self.path, timeout=10)
-        db.row_factory = sqlite3.Row
-        db.execute("PRAGMA foreign_keys=ON")
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
         try:
             with db:
                 yield db
@@ -97,11 +79,7 @@ class Store:
         now = time.time()
         with self.connect() as db:
             db.execute("DELETE FROM rate_limits WHERE until < ?", (now,))
-<<<<<<< HEAD
             db.execute("INSERT INTO rate_limits(bucket,count,until) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=rate_limits.count+1", (key, now+seconds))
-=======
-            db.execute("INSERT INTO rate_limits(bucket,count,until) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1", (key, now+seconds))
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
             return db.execute("SELECT count FROM rate_limits WHERE bucket=?", (key,)).fetchone()[0] > limit
 
     def register(self, email, password):
