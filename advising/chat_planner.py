@@ -13,7 +13,7 @@ import urllib.request
 
 from .engine import canonical, eligibility, evaluate, normalize_code, term_order
 
-MODEL = 'gemini-2.5-flash-lite'
+MODEL = 'gemini-3.1-flash-lite'
 ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
 
 
@@ -219,7 +219,7 @@ def request_model(messages,tools,budget):
     if not budget():raise ValueError('The shared free AI budget is temporarily exhausted.')
     payload=dict(model=os.environ.get('GEMINI_MODEL',MODEL),messages=messages,tools=tools,tool_choice='auto',
                  temperature=.2,max_tokens=2200)
-    payload['reasoning_effort']='none'
+    payload['reasoning_effort']='minimal'
     req=urllib.request.Request(ENDPOINT,data=json.dumps(payload).encode(),headers={
         'Authorization':'Bearer '+os.environ['GEMINI_API_KEY'],'Content-Type':'application/json','User-Agent':'Pathway/0.3'})
     with urllib.request.urlopen(req,timeout=18) as response:

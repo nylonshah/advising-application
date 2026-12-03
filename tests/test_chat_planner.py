@@ -31,8 +31,8 @@ class ChatPlannerTests(unittest.TestCase):
         self.assertIn('generativelanguage.googleapis.com',req.full_url)
         self.assertEqual(req.get_header('Authorization'),'Bearer synthetic-key')
         payload=json.loads(req.data)
-        self.assertEqual(payload['model'],'gemini-2.5-flash-lite')
-        self.assertEqual(payload['reasoning_effort'],'none')
+        self.assertEqual(payload['model'],'gemini-3.1-flash-lite')
+        self.assertEqual(payload['reasoning_effort'],'minimal')
         self.assertNotIn('max_completion_tokens',payload)
 
     def test_proposal_runs_academic_checks_without_mutating_history(self):

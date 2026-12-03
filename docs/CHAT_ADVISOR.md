@@ -7,13 +7,13 @@ https://stellic.iu.edu/ to verify their official audit and enroll themselves.
 
 ## Provider choice
 
-The testing integration uses Gemini 2.5 Flash-Lite through Google's OpenAI-compatible endpoint. Free-tier quotas depend on the project. Keep billing disabled for $0 testing.
+The testing integration uses Gemini 3.1 Flash-Lite through Google's OpenAI-compatible endpoint. Free-tier quotas depend on the project. Keep billing disabled for $0 testing.
 
 **Synthetic records only:** Google's unpaid-service terms prohibit submitting sensitive, confidential or personal information and allow human review/product improvement. This configuration is for testing, not a real-student pilot. Students must explicitly accept the testing disclosure for each signed-in session. Account email and stored exact grades are excluded, but that does not make real academic history suitable for the free service.
 
 ## Enable in Render
 
-Set `GEMINI_API_KEY` directly in Render, never in chat or source control, then redeploy. Optional `GEMINI_MODEL` defaults to `gemini-2.5-flash-lite`. No additional SDK is required. No automatic paid fallback is enabled. Test with a synthetic account, ask for a draft, and apply it explicitly.
+Set `GEMINI_API_KEY` directly in Render, never in chat or source control, then redeploy. Optional `GEMINI_MODEL` defaults to `gemini-3.1-flash-lite`. No additional SDK is required. No automatic paid fallback is enabled. Test with a synthetic account, ask for a draft, and apply it explicitly.
 
 References:
 - https://ai.google.dev/gemini-api/docs/openai
