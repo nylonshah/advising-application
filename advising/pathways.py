@@ -15,7 +15,7 @@ def prerequisite_check(course, rows, term):
         return dept+'-'+letter+' '+number+' or '+dept+'-'+(tail[0] if tail[0].isalpha() else letter)+' '+tail[-3:]
     text=re.sub(r'([A-Z]{2,8})-([A-Z]) (\d{3})\s*/\s*([A-Z]?\d{3})',expand,text)
     groups=[]
-    for clause in re.split(r'\band\b|;',text):
+    for clause in re.split(r'\band\b|;|,',text):
         codes=re.findall(r'\b[A-Z]{2,8}-[A-Z] \d{3}\b',clause)
         if codes:groups.append(codes)
     reasons=[];conditional=False;target=term_order(term)

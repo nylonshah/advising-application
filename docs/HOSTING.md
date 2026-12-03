@@ -1,5 +1,16 @@
 # Render pilot
 
+## Live pilot — December 3, 2026
+
+- URL: https://pathway-djt7.onrender.com
+- Service: existing Render Pathway service, Ohio, Free.
+- Source branch: `codex/iub-school-pilot` (PR #3).
+- Database: separate Free PostgreSQL 18 instance; public inbound traffic blocked.
+- Expiry displayed by Render: **January 2, 2027**. Migrate/export or upgrade before expiry.
+- Secrets: configured in Render environment settings; never copied into this repository.
+- Verified in the hosted browser: invited signup, course import/save, 4 of 7 expected GenEd groups for the synthetic record, Kelley and O’Neill planning, saved-plan persistence after reload, sign-out/sign-in persistence, and continued operation with database public access blocked. No inspected console warnings/errors.
+- Existing local student records were not uploaded. A separate synthetic hosted test account was used.
+
 `render.yaml` defines a $0 web service and a separate $0 PostgreSQL database, with database access restricted to Render's internal network. Render's free PostgreSQL expires after 30 days. Before expiry, export/migrate or upgrade; this is a temporary testing tier. Web services sleep after inactivity and may take about a minute to wake.
 
 1. Sign into Render using GitHub. Connect only `nylonshah/advising-application`.

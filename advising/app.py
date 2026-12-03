@@ -26,14 +26,10 @@ class HTTPError(Exception):
 
 class Application:
     def __init__(self, db_path=None, catalog_path=None):
-<<<<<<< HEAD
         database = db_path or os.environ.get("DATABASE_URL") or os.environ.get("ADVISING_DB", str(ROOT / "instance/advising.sqlite3"))
         if os.environ.get("RENDER") == "true" and not str(database).startswith(("postgres://", "postgresql://")):
             raise RuntimeError("Set DATABASE_URL before hosting: Render's local filesystem is ephemeral.")
         self.store = Store(database)
-=======
-        self.store = Store(db_path or os.environ.get("ADVISING_DB", str(ROOT / "instance/advising.sqlite3")))
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
         self.catalog = Catalog(catalog_path)
         self.secure = os.environ.get("COOKIE_SECURE") == "1"
 
@@ -115,13 +111,9 @@ class Application:
         revision = data.get("revision")
         if not isinstance(revision, int) or isinstance(revision, bool):
             raise ValueError("Refresh your record before saving.")
-<<<<<<< HEAD
-        state = dict(program_id=program_id, courses=validate_history(data.get("courses")), preferences=preferences, co_major_id=data.get("co_major_id") or None)
+        state = dict(program_id=program_id, courses=validate_history(data.get("courses")), preferences=preferences, co_major_id=data.get("co_major_id") or None, profile_configured=data.get("profile_configured", True))
         self.catalog.for_state(state)
         return state, revision
-=======
-        return dict(program_id=program_id, courses=validate_history(data.get("courses")), preferences=preferences), revision
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
 
     def offerings(self):
         path = ROOT / "data/offerings.json"
@@ -144,11 +136,7 @@ class Application:
         if method != "GET":
             origin = env.get("HTTP_ORIGIN")
             host = env.get("HTTP_HOST", "")
-<<<<<<< HEAD
             expected = os.environ.get("APP_ORIGIN") or ("https" if self.secure else env.get("wsgi.url_scheme", "http"))+"://"+host
-=======
-            expected = os.environ.get("APP_ORIGIN") or env.get("wsgi.url_scheme", "http")+"://"+host
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
             if origin and origin != expected:
                 raise HTTPError("403 Forbidden", "Cross-origin writes are not allowed.")
             if env.get("HTTP_SEC_FETCH_SITE") == "cross-site":
@@ -158,7 +146,6 @@ class Application:
                 raise HTTPError("429 Too Many Requests", "Too many sign-in attempts. Try again later.")
             data = self.body(env)
             email, password = self.credentials(data)
-<<<<<<< HEAD
             selected = self.catalog.program(data["program_id"]) if path.endswith("register") and data.get("program_id") else None
             if path.endswith("register") and os.environ.get("INVITE_CODE") and not hmac.compare_digest(str(data.get("invite_code", "")), os.environ["INVITE_CODE"]):
                 raise HTTPError("403 Forbidden", "An invitation code is required for this pilot.")
@@ -166,12 +153,8 @@ class Application:
             if selected:
                 initial = self.store.state(uid)
                 initial["program_id"] = selected["id"]
+                initial["profile_configured"] = True
                 self.store.save_state(uid, initial, initial["revision"])
-=======
-            if path.endswith("register") and os.environ.get("INVITE_CODE") and not hmac.compare_digest(str(data.get("invite_code", "")), os.environ["INVITE_CODE"]):
-                raise HTTPError("403 Forbidden", "An invitation code is required for this pilot.")
-            uid = self.store.register(email, password) if path.endswith("register") else self.store.login(email, password)
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
             # Revoke an existing browser session when changing accounts.
             cookies = SimpleCookie()
             cookies.load(env.get("HTTP_COOKIE", ""))
@@ -189,7 +172,8 @@ class Application:
         if method != "GET" and not hmac.compare_digest(env.get("HTTP_X_CSRF_TOKEN", ""), session["csrf"]):
             raise HTTPError("403 Forbidden", "Your session changed. Refresh and try again.")
         if method == "GET" and path == "/api/me":
-            return "200 OK", dict(user={"email": session["email"]}, csrf=session["csrf"], ai_configured=bool(os.environ.get("OPENAI_API_KEY") and os.environ.get("OPENAI_MODEL")), invite_only=bool(os.environ.get("INVITE_CODE"))), []
+            from .chat_planner import configured
+            return "200 OK", dict(user={"email": session["email"]}, csrf=session["csrf"], ai_configured=configured(), ai_provider="Gemini", invite_only=bool(os.environ.get("INVITE_CODE"))), []
         if method == "POST" and path == "/api/logout":
             self.store.logout(token)
             return "200 OK", {"ok": True}, [self.cookie(expire=True)]
@@ -203,21 +187,13 @@ class Application:
             return "200 OK", parse_history(data.get("text"), self.catalog.courses(data.get("program_id"))), []
         if method == "GET" and path == "/api/progress":
             state = self.store.state(uid)
-<<<<<<< HEAD
             return "200 OK", evaluate(self.catalog.for_state(state), state["program_id"], state["courses"]), []
-=======
-            return "200 OK", evaluate(self.catalog, state["program_id"], state["courses"]), []
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
         if method == "POST" and path == "/api/recommend":
             self.body(env)
             if self.store.limited("plan:"+str(uid), 60):
                 raise HTTPError("429 Too Many Requests", "Planning limit reached. Try again later.")
             state = self.store.state(uid)
-<<<<<<< HEAD
             result = recommend(self.catalog.for_state(state), state["program_id"], state["courses"], state["preferences"], self.offerings())
-=======
-            result = recommend(self.catalog, state["program_id"], state["courses"], state["preferences"], self.offerings())
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
             result["revision"] = state["revision"]
             return "200 OK", result, []
         if method == "GET" and path == "/api/plans":
@@ -226,11 +202,7 @@ class Application:
             data, state = self.body(env), self.store.state(uid)
             if data.get("revision") != state["revision"]:
                 raise ValueError("Your record changed. Generate a fresh plan before saving.")
-<<<<<<< HEAD
             result = recommend(self.catalog.for_state(state), state["program_id"], state["courses"], state["preferences"], self.offerings())
-=======
-            result = recommend(self.catalog, state["program_id"], state["courses"], state["preferences"], self.offerings())
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
             choice = data.get("choice", 0)
             if not isinstance(choice, int) or isinstance(choice, bool) or not 0 <= choice < len(result["plans"]):
                 raise ValueError("Generate a course plan first.")
@@ -255,14 +227,27 @@ class Application:
             use_ai = data.get("use_ai") is True
             if use_ai and data.get("consent") is not True:
                 raise ValueError("Consent is required before sending academic context to the AI provider.")
-<<<<<<< HEAD
             state = self.store.state(uid)
-            result = answer(self.catalog.for_state(state), state, data.get("question"), use_ai)
-=======
-            result = answer(self.catalog, self.store.state(uid), data.get("question"), use_ai)
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
-            self.store.conversation(uid, data["question"], result)
+            from .chat_planner import chat, configured
+            if use_ai and configured():
+                def budget():
+                    return (not self.store.limited('ai:global',int(os.environ.get('GEMINI_HOURLY_REQUEST_LIMIT','60')))
+                            and not self.store.limited('ai:global-day',int(os.environ.get('GEMINI_DAILY_REQUEST_LIMIT','300')),86400))
+                result=chat(self.catalog.for_state(state),state,data.get('question'),self.store.conversation(uid),self.store.plans(uid),self.offerings(),budget)
+            else:
+                result = answer(self.catalog.for_state(state), state, data.get("question"))
+                if use_ai:result['notice']='The AI advisor is not configured yet. Showing source-backed results.'
+            messages=self.store.conversation(uid, data["question"], result)
+            result['message_id']=messages[-1]['id']
             return "200 OK", result, []
+        if method == 'POST' and path == '/api/chat/apply':
+            message_id=self.body(env).get('message_id')
+            if type(message_id) is not int:raise ValueError('Select a proposal from your conversation.')
+            proposal=self.store.chat_proposal(uid,message_id)
+            state=self.store.state(uid)
+            from .chat_planner import validate_proposal
+            checked=validate_proposal(self.catalog.for_state(state),state,proposal,self.store.plans(uid),self.offerings())
+            return '200 OK',self.store.apply_chat_proposal(uid,message_id,checked),[]
         if method == "POST" and path == "/api/feedback":
             body = self.body(env).get("body")
             if not isinstance(body, str) or not 3 <= len(body.strip()) <= 2000:
