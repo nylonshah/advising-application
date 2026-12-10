@@ -14,7 +14,7 @@ git diff --check
 
 The artifact diff commands should be clean on a committed checkout. No API key, network connection, or model is needed for the Python tests. Tests create temporary databases and synthetic users, leaving existing accounts untouched. Model-response fixtures exercise tool orchestration rather than claiming live inference.
 
-The local suite contains **159 cases: 131 pass and 28 PostgreSQL cases skip** when no disposable test database is configured. CI runs the full suite on Python 3.12 and 3.13, then runs the 28 account/API cases on PostgreSQL 17. It also checks `static/app.js` and `static/landing.js` syntax and verifies reproducible catalog/demo generation. The Actions run on the submitted commit is the authoritative CI result.
+The local suite contains **162 cases: 134 pass and 28 PostgreSQL cases skip** when no disposable test database is configured. CI runs the full suite on Python 3.12 and 3.13, then runs the 28 account/API cases on PostgreSQL 17. It also checks `static/app.js` and `static/landing.js` syntax and verifies reproducible catalog/demo generation. The Actions run on the submitted commit is the authoritative CI result.
 
 To run PostgreSQL cases yourself, install `requirements.txt` and set `TEST_DATABASE_URL` to a **disposable database named `advising_test`**. The test suite clears that database. Never use a deployed student database.
 
