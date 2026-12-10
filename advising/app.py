@@ -224,8 +224,9 @@ class Application:
             if self.store.limited("ask:"+str(uid), 20):
                 raise HTTPError("429 Too Many Requests", "Question limit reached. Try again later.")
             data = self.body(env)
-            use_ai = data.get("use_ai") is True
-            if use_ai and data.get("consent") is not True:
+            from .chat_planner import local_mode
+            use_ai = local_mode() or data.get("use_ai") is True
+            if use_ai and not local_mode() and data.get("consent") is not True:
                 raise ValueError("Consent is required before sending academic context to the AI provider.")
             state = self.store.state(uid)
             from .chat_planner import chat, configured
@@ -236,7 +237,7 @@ class Application:
                 result=chat(self.catalog.for_state(state),state,data.get('question'),self.store.conversation(uid),self.store.plans(uid),self.offerings(),budget)
             else:
                 result = answer(self.catalog.for_state(state), state, data.get("question"))
-                if use_ai:result['notice']='The AI advisor is not configured yet. Showing source-backed results.'
+                result['notice']='AI was not used: the advisor is not configured.' if use_ai else 'AI was not used. Enable the AI advisor to discuss or change a plan. These are reference results only.'
             messages=self.store.conversation(uid, data["question"], result)
             result['message_id']=messages[-1]['id']
             return "200 OK", result, []

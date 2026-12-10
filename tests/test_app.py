@@ -217,6 +217,15 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(other.request("/api/plans/"+str(plan_id), "DELETE")["status"], 404)
         self.assertEqual(len(self.client.request("/api/plans")["body"]["plans"]), 1)
 
+    def test_local_chat_uses_llm_without_opt_in_checkbox(self):
+        self.client.register('local-routing@example.com')
+        result=dict(answer='Local model answered.',mode='Local Qwen advisor',notice=None,sources=[],matches=[],proposal=None)
+        with patch.dict('os.environ',{'LLM_PROVIDER':'local'}),patch('advising.chat_planner.chat',return_value=result) as chat:
+            response=self.client.request('/api/ask','POST',dict(question='Please change my plan.',use_ai=False,consent=False))
+        self.assertEqual(response['status'],200)
+        self.assertEqual(response['body']['mode'],'Local Qwen advisor')
+        chat.assert_called_once()
+
     def test_ai_requires_consent_and_offline_answer_works(self):
         self.client.register("student@example.com")
         self.assertEqual(self.client.request("/api/ask", "POST", dict(question="Can I take CSCI-B 455?", use_ai=True))["status"], 400)
