@@ -68,6 +68,27 @@ class AdvisingGuidanceTests(unittest.TestCase):
         self.assertIn('No plan was changed',result['answer'])
         self.assertIn('AI service',result['notice'])
 
+    def test_retrieval_only_advice_does_not_certify_needed_courses(self):
+        with patch('advising.chat_planner.request_model',return_value=dict(content='This spring, you need to take the following courses: CSCI-B 351. Review and apply these courses to proceed.')):
+            result=chat(self.catalog,self.state,'What courses do I need to take this spring?',[],[],[],lambda:True)
+        self.assertNotIn('you need to take',result['answer'])
+        self.assertNotIn('apply these courses',result['answer'])
+        self.assertIn('not a verified list',result['notice'])
+
+    def test_past_wrong_answers_do_not_bias_fresh_course_advice(self):
+        history=[dict(question='Old question',response=dict(answer='English composition: 6 credits remaining.'))]
+        def respond(messages,tools,budget):
+            self.assertFalse(any(m['role']=='assistant' for m in messages))
+            return dict(content='CSCI-B 351 — Introduction to Artificial Intelligence is an option to review.')
+        with patch('advising.chat_planner.request_model',side_effect=respond):
+            result=chat(self.catalog,self.state,'What courses do I need to take this spring?',history,[],[],lambda:True)
+        self.assertIn('advisor',result['mode'])
+
+    def test_advanced_cs_history_does_not_get_intro_programming_suggestions(self):
+        tools=AdvisorTools(self.catalog,self.state,[],[])
+        courses=tools.call('search_courses',dict(query='',subject='CSCI'))['courses']
+        self.assertFalse(any('Introduction to Programming' in c['title'] for c in courses))
+
     def test_general_cs_uses_known_structured_prerequisites(self):
         tools=AdvisorTools(self.catalog,self.state,[],[])
         self.assertEqual(tools.course('CSCI-B 455')['prerequisite_check']['status'],'eligible')
