@@ -121,7 +121,7 @@ class Application:
 
     def dispatch(self, env):
         path, method = env.get("PATH_INFO", "/"), env["REQUEST_METHOD"]
-        if method == "GET" and path in {"/", "/app.js", "/style.css", "/favicon.svg"}:
+        if method == "GET" and path in {"/", "/app.js", "/style.css", "/favicon.svg", "/landing.html", "/landing.css", "/landing.js"}:
             file = ROOT / "static" / ("index.html" if path == "/" else path[1:])
             return "200 OK", file.read_bytes(), [("Content-Type", mimetypes.guess_type(str(file))[0] or "text/plain"), ("Cache-Control", "no-cache")]
         if method == "GET" and path == "/api/health":

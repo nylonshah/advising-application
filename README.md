@@ -104,3 +104,9 @@ Independent prototype; not affiliated with Indiana University.
 ## Local chat demo
 
 See [docs/LOCAL_DEMO.md](docs/LOCAL_DEMO.md). Run `python3 scripts/run_local_demo.py --port 8006` (or add `--cpu` when Metal is unavailable). This uses the persistent local SQLite database, not Render's PostgreSQL database. No model API key is required.
+
+## Product landing page
+
+Open `/landing.html` on the running server for a presentation page and a scripted three-step product tour. Luddy, Kelley and O'Neill examples show recommendation, refinement and sample saving. These interactions do not call a model or modify student accounts. The page links to the working application.
+
+For a single-file offline copy, run `python3 scripts/export_landing.py` and open `docs/pathway-demo.html`.
