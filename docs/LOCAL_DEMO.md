@@ -16,18 +16,18 @@ python3 scripts/run_local_demo.py --cpu --port 8006
 
 Open http://127.0.0.1:8006. Ctrl+C stops both processes. If the app is already running, stop that process before starting a second copy. Do not run multiple model servers on port 8081.
 
-A synthetic account is prepared locally:
+To create the synthetic demo account on a fresh checkout, run `python3 -m scripts.seed_demo_account` once. It does not reset an existing account. The initial account is:
 
 - Email: `demo@pathway.invalid`
 - Password: `Pathway-demo-2026!`
-- Seven synthetic CS records, including an in-progress course.
+- Seven initial synthetic CS records, including an in-progress course; later edits remain saved.
 
 This is a local test account, not a university account. You may also register a new local account. Local and hosted accounts are separate. Login sessions, course history, conversations and saved plans persist in `instance/advising.sqlite3` after server restarts. Do not delete that file. The launcher explicitly selects this database and does not connect to Render. Back it up only while the app is stopped, or use SQLite's backup API. Passwords are hashed; the database has owner-only permissions.
 
 ## Demo sequence
 
-1. Sign in. Explain the seven sample courses in My courses and the existing CSV import/review feature. PDF extraction is not implemented.
-2. Open Ask Pathway, enable the local advisor, and ask: “Help me plan Spring 2027 with 12 to 15 credits based on my course history and remaining CS Data Science requirements. Prepare a draft I can save, and keep your explanation brief.”
+1. Sign in. Explain the sample courses in My courses and the existing CSV import/review feature. PDF extraction is not implemented.
+2. Open Ask Pathway, ask: “Help me plan Spring 2027 with 12 to 15 credits based on my course history and remaining CS Data Science requirements. Prepare a draft I can save, and keep your explanation brief.”
 3. Point to the official source links and unresolved checks. A proposal does not save itself.
 4. Ask for a lower credit load or another option. Review and apply the revised proposal.
 5. Open My plan, reload, sign out/in, and reopen it. The plan remains saved.
@@ -50,10 +50,10 @@ The importer crawls reachable Luddy undergraduate degree and course pages, plus 
 ## Rebuild source passages
 
 ```sh
-.venv-demo/bin/python scripts/build_bulletin_corpus.py
+python3 scripts/build_bulletin_corpus.py
 ```
 
-This developer script uses beautifulsoup4; normal application runtime uses the standard library. Cached source HTML stays in ignored `data/staging/chat`; the searchable public corpus is `data/bulletin_corpus.json.gz`. The script records failures and never sends student data to IU.
+Install `requirements-ingest.txt` first. This developer script uses beautifulsoup4; normal application runtime uses the standard library. Cached source HTML stays in ignored `data/staging/chat`; the searchable public corpus is `data/bulletin_corpus.json.gz`. The script records failures and never sends student data to IU.
 
 ## Reproduce model/runtime installation
 

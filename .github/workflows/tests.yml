@@ -1,4 +1,4 @@
-name: Validate MVP
+name: Validate Pathway
 on: [push, pull_request]
 permissions:
   contents: read
@@ -18,7 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check static/app.js
+      - run: node --check static/app.js && node --check static/landing.js
+      - run: python scripts/export_landing.py && git diff --exit-code docs/pathway-demo.html
   postgres:
     runs-on: ubuntu-latest
     services:

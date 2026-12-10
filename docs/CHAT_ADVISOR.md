@@ -1,61 +1,19 @@
-# Ask Pathway — conversational planning
+# Chat configuration and boundaries
 
-Ask Pathway is the default workspace after profile setup/sign-in. Course history,
-GenEd, degree progress and planning preferences provide editable context. Students
-review a proposed plan in chat, apply it to their own workspace, then open
-https://stellic.iu.edu/ to verify their official audit and enroll themselves.
+## Local model (demonstrated)
 
-## Provider choice
+The [local demo](LOCAL_DEMO.md) runs Qwen3-4B Q4_K_M through llama.cpp. Set `LLM_PROVIDER=local` when starting the app independently. `LOCAL_LLM_URL` defaults to `http://127.0.0.1:8081/v1/chat/completions`; `LOCAL_LLM_MODEL` defaults to `pathway-local`. Remote hosts are rejected in this mode. The launcher sets these options and a persistent local database automatically. Course context goes to the loopback model, with no hosted fallback.
 
-The testing integration uses Gemini 3.1 Flash-Lite through Google's OpenAI-compatible endpoint. Free-tier quotas depend on the project. Keep billing disabled for $0 testing.
+## Gemini (optional hosted testing)
 
-**Synthetic records only:** Google's unpaid-service terms prohibit submitting sensitive, confidential or personal information and allow human review/product improvement. This configuration is for testing, not a real-student pilot. Students must explicitly accept the testing disclosure for each signed-in session. Account email and stored exact grades are excluded, but that does not make real academic history suitable for the free service.
+Set `GEMINI_API_KEY` in Render's environment settings and redeploy; never commit it. `GEMINI_MODEL` defaults to `gemini-3.1-flash-lite`. No SDK is required. Availability and quotas depend on the provider; this path has mocked tests but is not the verified live demo.
 
-## Enable in Render
+Use synthetic records with the unpaid service. The UI requires consent before academic context is sent and discloses possible provider review. Account email and exact stored transcript grades are omitted; text the student types into chat is still sent. Provider references: [compatible endpoint](https://ai.google.dev/gemini-api/docs/openai), [pricing](https://ai.google.dev/gemini-api/docs/pricing), [terms](https://ai.google.dev/gemini-api/terms).
 
-Set `GEMINI_API_KEY` directly in Render, never in chat or source control, then redeploy. Optional `GEMINI_MODEL` defaults to `gemini-3.1-flash-lite`. No additional SDK is required. No automatic paid fallback is enabled. Test with a synthetic account, ask for a draft, and apply it explicitly.
+## Tools and writes
 
-References:
-- https://ai.google.dev/gemini-api/docs/openai
-- https://ai.google.dev/gemini-api/docs/pricing
-- https://ai.google.dev/gemini-api/terms
+Read tools search bulletins/catalogs, inspect requirements and prerequisites, retrieve owned plans, calculate semester options, and compare imported instructor history. `propose_changes` prepares a plan or planning-preference changes. It cannot edit transcript records, enroll students, run SQL, or fetch arbitrary URLs.
 
-## Tools and write boundaries
+The server validates known courses, credits, prerequisites, exclusions, offering evidence and credit limits. Unknown policies stay unresolved. Apply revalidates the proposal, checks ownership and the record revision, then atomically saves the change and receipt. Repeated Apply does not duplicate a plan. All reads/writes are scoped to the authenticated account.
 
-Read tools: requirement lookup, catalog/GenEd search, course/prerequisite check,
-owned saved-plan lookup and deterministic semester options. `propose_changes`
-prepares either a complete new/revised semester plan or preferences (term, credit
-range, interests, excluded courses). It cannot alter transcript records or enroll.
-
-Each proposal is validated against the current account's catalog/history. Unknown
-courses/credits, repeated courses, known missing prerequisites, known unavailable
-offerings, excluded courses and invalid credit loads are rejected. Unverified
-policies, permissions and offerings stay visibly unresolved. Tools do not fetch
-arbitrary URLs, execute SQL, accept another student's ID, or certify graduation.
-
-Apply revalidates on the server, checks the student's revision, and atomically
-writes the plan/preferences and an application receipt. It is idempotent. A changed
-history invalidates stale proposals. Messages and application receipts are scoped
-to the authenticated user and are included in account deletion/export behavior.
-
-## Usage and failure behavior
-
-Up to four model calls and four tools per round; bounded request bodies, history,
-response tokens and network timeouts. Initial checked semester facts reduce extra
-round-trips. Defaults: 60 provider requests/hour and 300/day shared across the app,
-plus the existing student question limit. Configure `GEMINI_HOURLY_REQUEST_LIMIT`
-and `GEMINI_DAILY_REQUEST_LIMIT` to lower these caps. Provider limits may be lower.
-
-There is no automatic paid fallback or automatic upgrade. On quota/provider/tool
-failure, return deterministic source-backed results and discard the pending model
-proposal. Do not claim model-based plans have been tested until a real configured
-provider request succeeds.
-
-## Data sent with consent
-
-Question and recent conversational context, selected program/bulletin, planning
-preferences, course codes/statuses/credits/taken terms, relevant public requirements,
-server checks and relevant owned saved plans. Account identifiers/passwords and
-stored exact transcript grades are excluded from the initial model context. Text
-students themselves type into chat is sent, so do not paste IU credentials or
-unneeded identifying details. Academic data remains sensitive even without names.
+Requests have bounded context, tools, tokens and timeouts. Hosted requests also have shared app limits (defaults: 60/hour, 300/day; configurable via `GEMINI_HOURLY_REQUEST_LIMIT` and `GEMINI_DAILY_REQUEST_LIMIT`). On failure the app discards pending changes and labels reference results as **not an AI reply**. No automatic paid fallback exists.

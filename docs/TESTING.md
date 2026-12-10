@@ -1,36 +1,66 @@
-# Validation and manual test guide
+# Validation
 
-## Automated
+Pathway is validated at three levels: independent academic expectations, API/storage journeys, and a live browser/model walkthrough. These establish behavior for specific cases; they do not certify every generated answer or a complete degree audit.
+
+## Reproduce the automated checks
 
 ```sh
-python3 -m unittest discover -s tests -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 python3 scripts/seed_catalog.py
+python3 scripts/export_landing.py
+git diff --exit-code data/catalog.json docs/pathway-demo.html
 git diff --check
 ```
 
-GitHub Actions also checks deterministic seed output on Python 3.9, 3.12 and 3.13, and validates JavaScript syntax with Node. The application itself needs no Node packages. The restricted command runner cannot start a listening server, so automated API verification uses direct WSGI requests. JavaScript syntax is checked locally with the installed JavaScriptCore runtime.
+The artifact diff commands should be clean on a committed checkout. No API key, network connection, or model is needed for the Python tests. Tests create temporary databases and synthetic users, leaving existing accounts untouched. Model-response fixtures exercise tool orchestration rather than claiming live inference.
 
-On December 2, the user-started server at `http://127.0.0.1:8000` became accessible in the in-app browser. A separate synthetic account was used to verify registration, course-list-only import/confirmation/save, visible missing-grade feedback, paused generation, generation with a complete example record, the in-app save-plan naming dialog, saved-plan persistence through sign-out/sign-in, and a source-backed B455 prerequisite question. The final inspected browser state had no console errors or warnings. The user's original course record was left unchanged.
+The local suite contains **130 cases: 104 pass and 26 PostgreSQL cases skip** when no disposable test database is configured. CI runs the full suite on Python 3.12 and 3.13, then runs the 26 account/API cases on PostgreSQL 17. It also checks `static/app.js` and `static/landing.js` syntax and verifies reproducible catalog/demo generation. The Actions run on the submitted commit is the authoritative CI result.
 
-The running Python process predated the latest backend fixes. Browser validation exercised the updated frontend against that existing server; the changed Python readiness checks and allocated-course explanations were tested through fresh in-process requests. Restart `python3 server.py` once to load Python changes before retesting the updated backend over HTTP. The app has no automatic Python hot reload.
+To run PostgreSQL cases yourself, install `requirements.txt` and set `TEST_DATABASE_URL` to a **disposable database named `advising_test`**. The test suite clears that database. Never use a deployed student database.
 
-Tests cover year-specific requirements, OR/AND prerequisites, minimum grades, honors equivalencies, in-progress conditions, transfers, missing grades, duplicate attempts, global allocation/no double counting, malformed imports, candidate filtering, credit bounds, unknown policies, optional AI failure, account isolation, CSRF/origin checks, optimistic record revisions, server-side saved-plan validation, exports and account deletion.
+## Correctness criteria and evidence
 
-The hosted-model path is exercised with failure mocks, not a paid live API call. There is no configured API key assumed. An optional model explanation is not itself a verified degree audit.
+| Area | Expected behavior / reference | Automated evidence |
+| --- | --- | --- |
+| Bulletin versions | CS B405 eligibility differs between the reviewed 2024–25 and 2026–27 specialization lists; Kelley math choices also differ by cohort | `test_engine.py`, `test_iub_pathways.py` |
+| Academic completion | Failed, withdrawn, unknown-grade, in-progress, and external courses cannot silently become confirmed earned requirements | `test_engine.py`, `test_iub_pathways.py` |
+| Allocation | Restricted slots cannot reuse the same course; repeated attempts are not counted twice | `test_engine.py` |
+| Prerequisites | AND/OR groups, minimum grades, and term ordering are enforced; unresolved evidence stays conditional or unknown | `test_engine.py`, `test_iub_pathways.py` |
+| GenEd | English composition needs C; other reviewed groups allow D−; approval dates, actual credits, course minima, overlap and residence matter | `test_iub_pathways.py` |
+| Retrieval | Results stay within the selected school/year and do not mix another Kelley major into major requirements | `test_retrieval.py`, `test_sources.py` |
+| Imports | Missing grades are preserved; CSV parsing never invents academic evidence; preview has no persistence side effect | `test_sources.py`, `test_app.py` |
+| Chat tools | Unsupported courses/tools and transcript mutations are rejected; credits come from server facts, not model arithmetic | `test_chat_planner.py` |
+| Saving | A proposal does not write until Apply; stale revisions, other users' proposals and forged plans are rejected; repeated Apply is idempotent | `test_app.py`, `test_postgres.py` |
+| Persistence and privacy | Account-isolated history, plans and conversations; CSRF/origin enforcement, password hashing, export and deletion | `test_app.py`, `test_postgres.py` |
+| Instructor evidence | Compare exact semesters, weight GPA by graded counts, preserve sample sizes, skip suppressed rows, label synthetic data; imports stay private | `test_instructors.py`, `test_app.py` |
+| Provider failures | Local mode blocks remote URLs and sends no hosted key; remote requests require consent; outages discard pending proposals | `test_retrieval.py`, `test_chat_planner.py`, `test_app.py` |
 
-## Manual local flow
+Academic expectations are encoded as explicit assertions against the reviewed public rules, not merely “no exception occurred.” Every structured requirement/course source reference must resolve. Public evidence lives in `data/catalog.json`, `data/iub_catalog.json`, and `data/bulletin_corpus.json.gz`. These checks do not independently establish that every extracted rule matches every university exception.
 
-1. Run `python3 server.py`; open `http://127.0.0.1:8000`.
-2. Explore the read-only synthetic example. Navigate overview, course history, semester planner, source library and profile.
-3. Create a test account using an independent password of at least 12 characters. No email is sent.
-4. Select the correct supported bulletin in My profile. Other pathways are reference-only.
-5. Import `data/example_courses.csv`. Confirm that the preview has no persistent side effect; cancel once, then confirm and save.
-6. Change a grade to F, a status to in progress, and an origin to transfer. Check the corresponding progress changes after saving.
-7. Generate a plan. Check credit totals, conditional prerequisites, source links and unknown term offerings. Change interests and exclude a recommended course; regenerate.
-8. Save a named plan. Reload and sign out/in. The plan and records should persist.
-9. Change history. The saved plan should be marked as needing reevaluation.
-10. Ask about B405 with each supported bulletin. Confirm it appears as a specialization alternative only for 2026–27. Ask about an unsupported waiver and check that no approval is invented.
-11. Create a second test account. It must have no access to the first account's courses, plans or conversation.
-12. Export a record, submit feedback, and delete the test account through settings. Verify sign-in is no longer possible.
+## Observed live verification
 
-Check a narrow mobile viewport, keyboard navigation, long course lists, import warnings, and network/API errors. If optional AI is enabled, test its per-question consent, evidence references, behavior on unavailable service, and refusal to treat imported text as instructions.
+The local app was exercised in a browser using synthetic records and **real Qwen3-4B Q4_K_M inference through llama.cpp on CPU**:
+
+1. The advisor used course history and bulletin context to return a draft with official source links.
+2. An initial model reply incorrectly described three 3-credit courses as 15 credits. The saved plan correctly totaled 9. This finding led to verified credit totals in tool results/proposal cards, a conflicting-total correction, and a regression test.
+3. A follow-up requested CSCI-B 461. The model prepared a 12-credit replacement; the prerequisite remained conditional on successful completion of the in-progress course.
+4. Applying the revision replaced the existing plan rather than duplicating it. Reload, app/model restart, and logout/login preserved the conversation and plan.
+5. An instructor comparison used only fictional imported data: separate Spring 2026 and Fall 2025 outcomes, visible sample sizes and synthetic labels. The model did not represent these as real IU results.
+
+CPU planning requests took roughly 1–3 minutes; an early browser request took about 195 seconds. Metal acceleration could not be verified in the restricted execution environment. Hosted Gemini success is not established by these local model tests.
+
+The welcome screen and standalone product tour are also manually checked after UI edits. The tour's school selection, recommendation, refinement, sample-save and reset controls are scripted; those interactions are not evidence of model correctness or database writes.
+
+## Repeat the presentation acceptance check
+
+Start the [local demo](LOCAL_DEMO.md), then use a synthetic account:
+
+1. Sign in; check school → major → year in Account. Explain the editable course context and CSV preview.
+2. Ask: “Help me plan Spring 2027 with 12 to 15 credits. Use my history and the relevant bulletin. Prepare a draft I can review.”
+3. Inspect course codes, total credits, selected-year source links, and conditional/unknown prerequisites. Compare at least one recommendation with the linked official passage. Verify My plan has not changed yet.
+4. Ask for a smaller load. Review the revised draft and click Apply. Open My plan and check the exact courses/total.
+5. Reload and sign out/in. Confirm the same plan and conversation persist.
+6. Open My courses → Progress and planning tools → GenEd Progress. Explain unresolved evidence and partial coverage.
+7. Open `/landing.html`; exercise all three schools through refinement, sample save, and reset. Repeat with downloaded `docs/pathway-demo.html` while the server is stopped.
+
+For future real-student validation, compare a consented, redacted transcript and proposed plan against an official Stellic audit and the applicable bulletin. Record each disagreement and its resolution as a new regression case. That comparison has **not** been completed across all supported programs; no graduation accuracy percentage is claimed.

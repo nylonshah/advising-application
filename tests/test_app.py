@@ -56,6 +56,8 @@ class AccountFlowTests(unittest.TestCase):
     def test_public_assets_and_api_no_student_leak(self):
         self.assertEqual(self.client.request("/")["status"], 200)
         self.assertEqual(self.client.request("/api/catalog")["status"], 200)
+        for path in ("/landing.html", "/landing.css", "/landing.js", "/example-instructor-grades.csv"):
+            self.assertEqual(self.client.request(path)["status"], 200)
         self.assertEqual(self.client.request("/api/state")["status"], 401)
         self.assertEqual(self.client.request("/../advising/storage.py")["status"], 401)
 
@@ -98,7 +100,7 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(result['status'],400)
         self.assertEqual(self.client.request('/api/plans')['body']['plans'],[])
 
-    def test_groq_context_requires_student_consent(self):
+    def test_hosted_model_context_requires_student_consent(self):
         self.client.register('consent@example.com')
         with patch.dict('os.environ',{'GEMINI_API_KEY':'synthetic-test'}),patch('advising.chat_planner.chat') as chat:
             response=self.client.request('/api/ask','POST',dict(question='Plan my semester',use_ai=True,consent=False))
@@ -216,6 +218,18 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(other.request("/api/conversations")["body"]["messages"], [])
         self.assertEqual(other.request("/api/plans/"+str(plan_id), "DELETE")["status"], 404)
         self.assertEqual(len(self.client.request("/api/plans")["body"]["plans"]), 1)
+
+    def test_instructor_import_is_private_and_repeatable(self):
+        report=(Path(__file__).resolve().parents[1]/'static/example-instructor-grades.csv').read_text()
+        self.client.register('instructors@example.invalid')
+        other=Client(self.application);other.register('other-instructors@example.invalid')
+        self.assertEqual(self.client.request('/api/instructors/import','POST',dict(text=report))['status'],200)
+        self.assertEqual(self.client.request('/api/export')['body']['instructor_history'],[])
+        for _ in range(2):
+            saved=self.client.request('/api/instructors/import','POST',dict(text=report,commit=True,confirmed=True))
+            self.assertEqual(saved['status'],200)
+        self.assertEqual(len(self.client.request('/api/export')['body']['instructor_history']),3)
+        self.assertEqual(other.request('/api/export')['body']['instructor_history'],[])
 
     def test_local_chat_uses_llm_without_opt_in_checkbox(self):
         self.client.register('local-routing@example.com')

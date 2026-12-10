@@ -1,6 +1,4 @@
-import json
 import unittest
-from unittest.mock import patch
 
 from advising.assistant import answer, retrieve
 from advising.catalog import Catalog
@@ -62,12 +60,11 @@ class BulletinAndImportTests(unittest.TestCase):
         for c in self.catalog.data["courses"]:
             self.assertIn(c["source_id"], self.catalog.sources)
 
-    def test_ai_outage_returns_checked_answer(self):
-        with patch.dict("os.environ", {"OPENAI_API_KEY": "test", "OPENAI_MODEL": "test"}), patch("advising.assistant._explain", side_effect=ValueError("bad response")):
-            result = answer(self.catalog, example_state(), "What requirements are left?", use_ai=True)
+    def test_reference_answer_is_explicitly_not_ai(self):
+        result = answer(self.catalog, example_state(), "What requirements are left?")
         self.assertEqual(result["mode"], "source-backed")
-        self.assertIsNotNone(result["notice"])
         self.assertIn("not verified", result["answer"])
+        self.assertTrue(result["sources"])
 
     def test_unsupported_question_does_not_invent_policy(self):
         result = answer(self.catalog, example_state(), "Can you approve my special graduation waiver?")

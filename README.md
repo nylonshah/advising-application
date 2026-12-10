@@ -1,112 +1,73 @@
-# Pathway — academic advising MVP
+# Pathway
 
-A source-backed course-planning workspace for IU Bloomington students. Students create an independent account, enter their courses, review progress, compare draft semester plans, ask requirement questions, and save/export their records.
+**Talk through your next semester.** Pathway is an independent academic advising prototype for IU Bloomington students. Its chat combines a student's saved course history with year- and program-specific bulletin passages. Students can refine a recommendation, review its checks, and explicitly apply a draft to their saved plan before verifying it in IU Stellic.
 
-## Run locally
+## Final project submission
 
-Requires Python 3.9+ with SQLite. No packages or API keys are needed for the core application.
+| Required deliverable | Where to find it |
+| --- | --- |
+| Working software | This repository; [local setup](docs/LOCAL_DEMO.md) |
+| Correctness validation | [Validation report and reproduction steps](docs/TESTING.md), [`tests/`](tests/), [GitHub Actions](https://github.com/nylonshah/advising-application/actions/workflows/tests.yml) |
+| Interactive demonstration | [Download the standalone product tour](https://github.com/nylonshah/advising-application/raw/refs/heads/main/docs/pathway-demo.html), or open `/landing.html` on the running app |
+
+The tour demonstrates Luddy, Kelley, and O'Neill recommendation → refinement → saving. **It is labeled as a scripted demonstration with synthetic records.** To demonstrate real model inference and persistence, follow the [live demo sequence](docs/LOCAL_DEMO.md#demo-sequence). GitHub displays HTML source; download `docs/pathway-demo.html` and open it in a browser to interact with it. It needs no server or model.
+
+## Run the app
+
+Requires Python 3.9+ with SQLite; the basic app has no third-party runtime dependencies:
 
 ```sh
-python3 server.py
+python3 server.py --port 8006
 ```
 
-Open **http://127.0.0.1:8000**. Choose **Explore an example workspace** for a read-only synthetic example, or create an account to use your own courses. No IU credentials are requested, and no verification email is sent. Use an independent password of at least 12 characters. Local records are in the ignored `instance/` directory.
+Open http://127.0.0.1:8006. Explore the read-only sample workspace, or create an independent account. No email is sent; use a separate password of at least 12 characters. Select school → major → bulletin year in **Account**. Add courses in **My courses**. CSV and pasted course lists have a review step; PDF extraction is not implemented.
+
+**Real chat also requires a running model.** After installing the model/runtime as described in [local setup](docs/LOCAL_DEMO.md), replace the command above with:
+
+```sh
+python3 scripts/run_local_demo.py --cpu --port 8006
+```
+
+This starts Qwen3-4B through llama.cpp and the app together. No API key is needed. CPU replies can take several minutes. Local accounts, conversations, and plans persist in the ignored `instance/advising.sqlite3`; they are separate from hosted accounts. Without a model, the app clearly labels its deterministic reference results as **not an AI reply**.
+
+## What it does
+
+- Chat with course-history context, relevant official bulletin passages, and tools for catalog, prerequisite, requirement, and instructor-history lookup.
+- Review proposed changes before applying them. The server checks course codes, credits, known prerequisites, ownership, and record revisions; the model cannot silently save a plan.
+- Keep course history editable, review partial degree/GenEd progress, and reopen or print saved plans.
+- Import private, term-specific Registrar instructor grade distributions, with sample sizes and synthetic-data labels. [Details and limitations](docs/ENROLLMENT_PLUS_INTEGRATION.md). Rate My Professors is a manual link, not a data feed.
+- Export account data or delete active records.
+
+## Coverage and limits
+
+The public corpus contains **234 documents / 966 passages** from the 2024–25, 2025–26, and 2026–27 bulletins. Kelley primary business majors and O'Neill programs have partial encoded rules. Selected Luddy CS/Data Science rules are encoded; additional Luddy profiles use retrieval-only advising. See [coverage](docs/PILOT_COVERAGE.md).
+
+This is **not a certified degree audit**. Retrieval relevance and generated explanations can be wrong. Transfer awards, exceptions, GPA/residency policies, and unencoded requirements need review. Live offerings, seats, instructor assignments, and enrollment are not verified. Students make enrollment decisions in IU's official tools.
+
+## Validate
 
 ```sh
 python3 -m unittest discover -s tests -v
+python3 scripts/seed_catalog.py
+python3 scripts/export_landing.py
+git diff --check
 ```
 
-## What is supported
+[GitHub Actions](https://github.com/nylonshah/advising-application/actions/workflows/tests.yml) runs tests on Python 3.12/3.13, verifies the reproducible seed and demo artifacts, checks both JavaScript files, and runs account/API journeys against a disposable PostgreSQL 17 database. Local runs skip PostgreSQL cases unless `TEST_DATABASE_URL` is configured. See the [validation report](docs/TESTING.md) for test scenarios, observed live model behavior, and limits of the evidence.
 
-- Kelley: all 12 primary B.S. Business majors in the 2024–25, 2025–26 and 2026–27 bulletins; optional year-matched co-majors.
-- O’Neill: all eight B.S. Public Affairs majors plus Arts Management, Healthcare Management and Policy, Environmental Science, and Environmental and Sustainability Studies in those three cohorts.
-- Luddy CS / Data Science: the existing reviewed 2024–25 and 2026–27 pathways.
-- Shared GenEd Progress: English composition, math modeling, A&H, S&H, natural sciences, world languages/cultures and Bloomington residence; historical approval evidence depends on the taken term.
-- Independent student accounts, course import/editing, source links, draft planning, saved snapshots, questions, export and feedback.
+## Code and data
 
-This remains a **partial audit**. The degree dropdown is a program index, not certification of complete policy coverage. GPA, permissions, topic-specific courses, substitutions, joint-degree breadth and concentrations remain review items. Kelley joint BIDS/Music Business degrees, double-primary-major audits, minors and future bulletins are outside the automated pilot. No seats or meeting times are verified. See [coverage](docs/PILOT_COVERAGE.md).
+| Location | Responsibility |
+| --- | --- |
+| `advising/app.py`, `storage.py`, `postgres.py` | WSGI API, authentication, account-scoped persistence |
+| `advising/chat_planner.py`, `retrieval.py` | Model tool loop, scoped bulletin retrieval, proposal validation |
+| `advising/engine.py`, `pathways.py`, `gened.py` | Deterministic academic checks and course options |
+| `advising/assistant.py`, `instructors.py`, `importers.py` | Reference fallback and reviewed imports |
+| `static/` | Browser interface and product tour; no frontend build step |
+| `data/`, `scripts/` | Public evidence, structured rules, source ingestion, demo tooling |
 
-## Course imports
+The data layers stay separate: source passages retain school/year/URL provenance; structured rules perform explicit checks; private student records live in the database. New downloaded prose never becomes executable degree rules automatically. [Source update instructions](docs/PILOT_COVERAGE.md#updating-sources).
 
-Paste one course per line:
+For hosted operation see [Render setup](docs/HOSTING.md) and [model configuration](docs/CHAT_ADVISOR.md). Model weights, runtime binaries, student databases, and credentials are excluded from Git.
 
-```text
-CSCI-C 200, A, 4, Fall 2024
-CSCI-C 212, A-, 4, Spring 2025
-CSCI-C 343, IP, 4, Fall 2026
-```
-
-Or upload CSV with `code,grade,credits,status,term,origin` columns; see [example courses](data/example_courses.csv). A missing grade remains unknown. The preview never saves history until the student confirms and saves it. Completed IU courses with missing final grades pause plan generation and appear in a correction notice; enter actual grades, use the explicit minimum-grade confirmation dialog, or correct the status to in progress. Confirmations preserve blank grades and produce provisional progress. Saving a course list does not imply its requirements have been verified.
-
-## Bulletin storage
-
-The [IUB bulletin directory](https://bulletins.iu.edu/iub/index.html) links school/year editions on multiple official hosts. The app keeps **source evidence**, **program/year-scoped retrieval summaries**, and **structured executable rules** separate. `data/catalog.json` contains the reviewed seed; `scripts/seed_catalog.py` deterministically builds it. New downloads are staged for review and never become live rules automatically.
-
-```sh
-python3 scripts/sync_bulletins.py discover
-python3 scripts/sync_bulletins.py stage \
-  --url https://bulletins.iu.edu/iub/sice/2024-2025/undergraduate/degree-programs/bs-computer-science/data-science.shtml \
-  --year 2024-2025 --school Luddy --program-id iub-cs-ds-2024-2025
-```
-
-Both commands also accept `--html /path/to/saved-official-page.html` for offline work. Staged files need human review and explicit rule authoring. The app does not assume one parser works for every school.
-
-To add reviewed term offerings, normalize a CSV to `code,status` (`listed` or `not_listed`) and use:
-
-```sh
-python3 scripts/import_offerings.py /path/to/reviewed-offerings.csv \
-  --term 'Spring 2027' \
-  --source-url https://registrar.indiana.edu/calendars/schedule-of-classes.html
-```
-
-This is an owner-operated import of a reviewed list, not an automatic parser for every Registrar spreadsheet. Without it, offering status stays unknown. It never represents live seat availability.
-
-## Conversational AI planning
-
-Ask Pathway is the primary workspace. Students ask questions, compare courses,
-review proposed plan/preferences changes, then Apply to save. Course history and
-profile pages supply editable context. My plan links to IU Stellic for official
-verification and self-service enrollment.
-
-Synthetic testing uses Gemini's quota-limited free API with local planning tools. Do not submit real student records to the unpaid service.
-Set `GEMINI_API_KEY` directly in Render; optional `GEMINI_MODEL` defaults to
-`gemini-3.1-flash-lite`. Student consent is required before academic context is sent.
-The model prepares changes; application code validates them and the student applies
-them. Outages/quota exhaustion fall back to source-backed answers without writes.
-See [chat advisor setup and boundaries](docs/CHAT_ADVISOR.md).
-
-## Hosting for a small invited pilot
-
-[Render setup](docs/HOSTING.md) uses a free web service and a separate free PostgreSQL database. SQLite remains the dependency-free local option. Render's free filesystem is ephemeral; the app refuses to start there without `DATABASE_URL`. Free Render PostgreSQL expires after **30 days**: export/migrate or upgrade before expiry. Free services sleep when idle, so first load may be slow.
-
-```sh
-pip install -r requirements.txt
-gunicorn wsgi:application --bind 0.0.0.0:8000 --workers 1 --threads 4
-```
-
-Set `DATABASE_URL`, `COOKIE_SECURE=1`, and `INVITE_CODE` in hosting settings. Never upload a local student database or commit credentials. Optional AI is off until its environment variables are configured.
-
-## Project map
-
-- `advising/engine.py`: deterministic academic checks and planner.
-- `advising/assistant.py`: scoped retrieval, checked answers and optional explanation.
-- `advising/app.py`, `storage.py`: API, sessions, SQLite and student isolation.
-- `static/`: responsive browser UI, with no frontend build step.
-- `data/`, `scripts/`: reviewed facts, imports and staging workflows.
-- `tests/`: academic regression cases and in-process WSGI journeys.
-- [Build requirements and data architecture](docs/BUILD_REQUIREMENTS.md)
-- [Validation and manual testing](docs/TESTING.md)
-- [Roadmap for GenEd, Kelley, O'Neill and broader IUB coverage](docs/IUB_EXPANSION_PLAN.md)
-- [Longer-term development plan](DEVELOPMENT_PLAN.md)
-
-Independent prototype; not affiliated with Indiana University.
-
-## Local chat demo
-
-See [docs/LOCAL_DEMO.md](docs/LOCAL_DEMO.md). Run `python3 scripts/run_local_demo.py --port 8006` (or add `--cpu` when Metal is unavailable). This uses the persistent local SQLite database, not Render's PostgreSQL database. No model API key is required.
-
-## Product landing page
-
-Open `/landing.html` on the running server for a presentation page and a scripted three-step product tour. Luddy, Kelley and O'Neill examples show recommendation, refinement and sample saving. These interactions do not call a model or modify student accounts. The page links to the working application.
-
-For a single-file offline copy, run `python3 scripts/export_landing.py` and open `docs/pathway-demo.html`.
+Independent student project; not affiliated with Indiana University.
