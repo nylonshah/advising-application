@@ -355,6 +355,8 @@ class AdvisorTools:
                 if subject and not code.startswith(subject+'-'):continue
                 if area and code not in approved:continue
                 if not include and canonical(code) in recorded:continue
+                if not query.strip() and subject=='CSCI' and any(r['code'].startswith('CSCI-') and r['status']=='completed' and int(r['code'][-3:])>=200 for r in self.state['courses']):
+                    if re.search(r'introduction to programming|programming concepts|survey of computers|computer literacy',c['title'],re.I):continue
                 haystack=(code+' '+c['title']+' '+' '.join(c.get('tags',[]))).lower()
                 code_match=bool(re.fullmatch(r'[a-z]{1,8}\d{3}',compact) and compact in re.sub(r'[^a-z0-9]','',code.lower()))
                 tokens=set(re.findall(r'[a-z0-9]+',haystack))
@@ -455,7 +457,7 @@ def chat(catalog,state,question,history,plans,offerings,budget,instructor_record
         context['recommendation_boundary']='These are catalog options with current prerequisite checks. They are not verified term offerings or a complete list of required major courses.'
     advice_only=needs_courses and not re.search(r'\b(plan|draft|schedule|save|add|remove|swap|replace|revise|refine|change|professor|instructor|grading)\b',question,re.I)
     if advice_only:
-        context['answer_task']='Give a concise, concrete recommendation from the checked candidates/current plan already provided. No planning change was requested. Do not ask the student whether they want course recommendations; they already asked. Explain unknown offerings separately.'
+        context['answer_task']='Recommend three or four concrete courses from the checked candidates/current plan. Start with course codes and titles, then a short reason related to the student interests/history. No planning change was requested. Do not list GenEd category balances unless specifically asked about GenEd. Do not ask whether the student wants course recommendations; they already asked. Say applicability and offerings need verification rather than refusing to discuss catalog options.'
     context['refinement_instruction']='Use revise_plan to keep all unmentioned courses.' if tools.base else 'No unambiguous plan selected. Ask which plan when revising; use propose_changes only for a new plan.'
     for code in tools.base['course_codes'] if tools.base else []:tools.seen.add(code)
     context['coverage']=program.get('coverage','partial')
@@ -464,7 +466,10 @@ def chat(catalog,state,question,history,plans,offerings,budget,instructor_record
     context['imported_instructor_evidence']=[dict(course_code=c,term=t) for c,t in sorted({(r['course_code'],r['term']) for r in tools.instructor_records})][:40]
     messages=[dict(role='system',content=SYSTEM+'\nSAVED CONTEXT:\n'+json.dumps(context))]
     # Keep recent conversational context without transmitting account identifiers.
-    for m in history[-4:]:
+    # A fresh recommendation uses the current checked snapshot, never copies
+    # numeric claims or refusals from earlier model prose. Refinements still
+    # retain conversation context and the validated draft selected above.
+    for m in ([] if advice_only else history[-4:]):
         messages.extend([dict(role='user',content=m['question'][:500]),dict(role='assistant',content=m['response']['answer'][:900])])
     messages.append(dict(role='user',content=question))
     deadline=time.monotonic()+(420 if local_mode() else 65)
@@ -502,6 +507,11 @@ def chat(catalog,state,question,history,plans,offerings,budget,instructor_record
                     notice=(notice+' ' if notice else '')+'Instructor evidence comes from your imported report; RMP ratings and future teaching assignments are not verified.'
                 if tools.edit_mode and not tools.proposal:
                     notice=(notice+' ' if notice else '')+'No plan changes are prepared. Your saved plan is unchanged.'
+                if needs_courses and program.get('coverage')=='retrieval-only':
+                    text=re.sub(r'you need to take(?: the following courses)?', 'you could consider the following catalog options',text,flags=re.I)
+                    notice=(notice+' ' if notice else '')+'Major audit coverage is incomplete: these are course options, not a verified list of remaining degree requirements.'
+                if not tools.proposal:
+                    text=re.sub(r'Review and apply these courses to proceed\.?','Review these options in My plan and verify them in Stellic.',text,flags=re.I)
                 return dict(answer=text[:14000],mode=provider_name()+' advisor',notice=notice,
                     sources=[{**catalog.sources,**tools.evidence_sources}[s] for s in list(tools.evidence_sources)+sorted(tools.sources-set(tools.evidence_sources))][:10],matches=[],proposal=tools.proposal)
             if len(calls)>4:raise ValueError('Too many tool calls.')
