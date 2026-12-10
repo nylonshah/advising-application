@@ -217,6 +217,18 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(other.request("/api/plans/"+str(plan_id), "DELETE")["status"], 404)
         self.assertEqual(len(self.client.request("/api/plans")["body"]["plans"]), 1)
 
+    def test_instructor_import_is_private_and_repeatable(self):
+        report=(Path(__file__).resolve().parents[1]/'static/example-instructor-grades.csv').read_text()
+        self.client.register('instructors@example.invalid')
+        other=Client(self.application);other.register('other-instructors@example.invalid')
+        self.assertEqual(self.client.request('/api/instructors/import','POST',dict(text=report))['status'],200)
+        self.assertEqual(self.client.request('/api/export')['body']['instructor_history'],[])
+        for _ in range(2):
+            saved=self.client.request('/api/instructors/import','POST',dict(text=report,commit=True,confirmed=True))
+            self.assertEqual(saved['status'],200)
+        self.assertEqual(len(self.client.request('/api/export')['body']['instructor_history']),3)
+        self.assertEqual(other.request('/api/export')['body']['instructor_history'],[])
+
     def test_local_chat_uses_llm_without_opt_in_checkbox(self):
         self.client.register('local-routing@example.com')
         result=dict(answer='Local model answered.',mode='Local Qwen advisor',notice=None,sources=[],matches=[],proposal=None)

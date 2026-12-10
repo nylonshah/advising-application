@@ -64,14 +64,14 @@ class Application:
     def cookie(self, token="", expire=False):
         return ("Set-Cookie", "advising_session="+token+"; Path=/; HttpOnly; SameSite=Lax; Max-Age="+("0" if expire else "604800")+("; Secure" if self.secure else ""))
 
-    def body(self, env):
+    def body(self, env, max_bytes=200000):
         if not env.get("CONTENT_TYPE", "").startswith("application/json"):
             raise HTTPError("415 Unsupported Media Type", "Send a JSON request.")
         try:
             length = int(env.get("CONTENT_LENGTH") or 0)
         except ValueError:
             raise ValueError("Invalid request length.")
-        if not 0 < length <= 200000:
+        if not 0 < length <= max_bytes:
             raise HTTPError("413 Content Too Large", "Request is empty or too large.")
         try:
             data = json.loads(env["wsgi.input"].read(length))
@@ -121,7 +121,7 @@ class Application:
 
     def dispatch(self, env):
         path, method = env.get("PATH_INFO", "/"), env["REQUEST_METHOD"]
-        if method == "GET" and path in {"/", "/app.js", "/style.css", "/favicon.svg", "/landing.html", "/landing.css", "/landing.js"}:
+        if method == "GET" and path in {"/", "/app.js", "/style.css", "/favicon.svg", "/landing.html", "/landing.css", "/landing.js", "/example-instructor-grades.csv"}:
             file = ROOT / "static" / ("index.html" if path == "/" else path[1:])
             return "200 OK", file.read_bytes(), [("Content-Type", mimetypes.guess_type(str(file))[0] or "text/plain"), ("Cache-Control", "no-cache")]
         if method == "GET" and path == "/api/health":
@@ -185,6 +185,15 @@ class Application:
         if method == "POST" and path == "/api/import":
             data = self.body(env)
             return "200 OK", parse_history(data.get("text"), self.catalog.courses(data.get("program_id"))), []
+        if method == 'POST' and path == '/api/instructors/import':
+            from .instructors import parse_registrar_csv
+            data=self.body(env,max_bytes=8_000_000)
+            parsed=parse_registrar_csv(data.get('text'))
+            records=parsed['records']
+            if data.get('commit') is True:
+                if data.get('confirmed') is not True:raise ValueError('Confirm you want to save the imported grade summaries to your account.')
+                self.store.import_instructor_records(uid,records)
+            return '200 OK',dict(saved=data.get('commit') is True,records_count=len(records),preview=records[:10],suppressed_rows=parsed['suppressed_rows'],synthetic=all(r['synthetic'] for r in records),terms=sorted({r['term'] for r in records})),[]
         if method == "GET" and path == "/api/progress":
             state = self.store.state(uid)
             return "200 OK", evaluate(self.catalog.for_state(state), state["program_id"], state["courses"]), []
@@ -234,7 +243,7 @@ class Application:
                 def budget():
                     return (not self.store.limited('ai:global',int(os.environ.get('GEMINI_HOURLY_REQUEST_LIMIT','60')))
                             and not self.store.limited('ai:global-day',int(os.environ.get('GEMINI_DAILY_REQUEST_LIMIT','300')),86400))
-                result=chat(self.catalog.for_state(state),state,data.get('question'),self.store.conversation(uid),self.store.plans(uid),self.offerings(),budget)
+                result=chat(self.catalog.for_state(state),state,data.get('question'),self.store.conversation(uid),self.store.plans(uid),self.offerings(),budget,instructor_records=self.store.instructor_records(uid))
             else:
                 result = answer(self.catalog.for_state(state), state, data.get("question"))
                 result['notice']='AI was not used: the advisor is not configured.' if use_ai else 'AI was not used. Enable the AI advisor to discuss or change a plan. These are reference results only.'

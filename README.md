@@ -110,3 +110,7 @@ See [docs/LOCAL_DEMO.md](docs/LOCAL_DEMO.md). Run `python3 scripts/run_local_dem
 Open `/landing.html` on the running server for a presentation page and a scripted three-step product tour. Luddy, Kelley and O'Neill examples show recommendation, refinement and sample saving. These interactions do not call a model or modify student accounts. The page links to the working application.
 
 For a single-file offline copy, run `python3 scripts/export_landing.py` and open `docs/pathway-demo.html`.
+
+## Instructor evidence
+
+My courses → Professor & grading history imports IU Registrar grade-distribution CSVs downloaded through the student's own IU login. The advisor can compare historical course/instructor outcomes for an exact term, with sample sizes and sources. This is separate from transcript imports. It does not fetch RMP ratings or verify future teaching assignments. See [integration notes](docs/ENROLLMENT_PLUS_INTEGRATION.md). A clearly marked synthetic example is included for testing.

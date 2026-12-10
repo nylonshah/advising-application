@@ -56,6 +56,11 @@ class Store:
                   body TEXT NOT NULL, created REAL NOT NULL);
                 CREATE TABLE IF NOT EXISTS rate_limits (
                   bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL);
+                CREATE TABLE IF NOT EXISTS instructor_history (
+                  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                  course_code TEXT NOT NULL, term TEXT NOT NULL, instructor TEXT NOT NULL,
+                  payload TEXT NOT NULL,
+                  PRIMARY KEY(user_id,course_code,term,instructor));
                 CREATE TABLE IF NOT EXISTS chat_applications (
                   message_id INTEGER PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
                   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -191,12 +196,27 @@ class Store:
             db.execute('INSERT INTO chat_applications(message_id,user_id,plan_id,created) VALUES(?,?,?,?)',(message_id,user_id,plan_id,time.time()))
         return dict(plan_id=plan_id,already_applied=False)
 
+    def instructor_records(self,user_id):
+        with self.connect() as db:
+            rows=db.execute('SELECT payload FROM instructor_history WHERE user_id=? ORDER BY course_code,term,instructor',(user_id,)).fetchall()
+        return [json.loads(r['payload']) for r in rows]
+
+    def import_instructor_records(self,user_id,records):
+        # Replace entire course/term partitions to prevent stale partial merges or
+        # repeated uploads from doubling instructor counts.
+        partitions=sorted({(r['course_code'],r['term']) for r in records})
+        with self.connect() as db:
+            for code,term in partitions:
+                db.execute('DELETE FROM instructor_history WHERE user_id=? AND course_code=? AND term=?',(user_id,code,term))
+            for r in records:
+                db.execute('INSERT INTO instructor_history(user_id,course_code,term,instructor,payload) VALUES(?,?,?,?,?)',(user_id,r['course_code'],r['term'],r['instructor'],json.dumps(r)))
+
     def feedback(self, user_id, body):
         with self.connect() as db:
             db.execute("INSERT INTO feedback(user_id,body,created) VALUES(?,?,?)", (user_id, body, time.time()))
 
     def export(self, user_id):
-        return dict(state=self.state(user_id), plans=self.plans(user_id), conversations=self.conversation(user_id))
+        return dict(state=self.state(user_id), plans=self.plans(user_id), conversations=self.conversation(user_id), instructor_history=self.instructor_records(user_id))
 
     def delete_account(self, user_id):
         with self.connect() as db:
