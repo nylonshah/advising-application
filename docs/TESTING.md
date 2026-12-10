@@ -14,7 +14,7 @@ git diff --check
 
 The artifact diff commands should be clean on a committed checkout. No API key, network connection, or model is needed for the Python tests. Tests create temporary databases and synthetic users, leaving existing accounts untouched. Model-response fixtures exercise tool orchestration rather than claiming live inference.
 
-The local suite contains **130 cases: 104 pass and 26 PostgreSQL cases skip** when no disposable test database is configured. CI runs the full suite on Python 3.12 and 3.13, then runs the 26 account/API cases on PostgreSQL 17. It also checks `static/app.js` and `static/landing.js` syntax and verifies reproducible catalog/demo generation. The Actions run on the submitted commit is the authoritative CI result.
+The local suite contains **151 cases: 123 pass and 28 PostgreSQL cases skip** when no disposable test database is configured. CI runs the full suite on Python 3.12 and 3.13, then runs the 28 account/API cases on PostgreSQL 17. It also checks `static/app.js` and `static/landing.js` syntax and verifies reproducible catalog/demo generation. The Actions run on the submitted commit is the authoritative CI result.
 
 To run PostgreSQL cases yourself, install `requirements.txt` and set `TEST_DATABASE_URL` to a **disposable database named `advising_test`**. The test suite clears that database. Never use a deployed student database.
 
@@ -30,6 +30,8 @@ To run PostgreSQL cases yourself, install `requirements.txt` and set `TEST_DATAB
 | Retrieval | Results stay within the selected school/year and do not mix another Kelley major into major requirements | `test_retrieval.py`, `test_sources.py` |
 | Imports | Missing grades are preserved; CSV parsing never invents academic evidence; preview has no persistence side effect | `test_sources.py`, `test_app.py` |
 | Chat tools | Unsupported courses/tools and transcript mutations are rejected; credits come from server facts, not model arithmetic | `test_chat_planner.py` |
+| Course discovery | Topic and title searches find electives without repeating courses already recorded or in the current draft; compact course codes resolve | `test_plan_refinement.py` |
+| Conversational refinement | Add/remove edits preserve all other courses; an unsaved draft remains editable; ambiguous plans require a choice; incompatible academic profiles cannot be overwritten | `test_plan_refinement.py`, `test_app.py` |
 | Saving | A proposal does not write until Apply; stale revisions, other users' proposals and forged plans are rejected; repeated Apply is idempotent | `test_app.py`, `test_postgres.py` |
 | Persistence and privacy | Account-isolated history, plans and conversations; CSRF/origin enforcement, password hashing, export and deletion | `test_app.py`, `test_postgres.py` |
 | Instructor evidence | Compare exact semesters, weight GPA by graded counts, preserve sample sizes, skip suppressed rows, label synthetic data; imports stay private | `test_instructors.py`, `test_app.py` |
@@ -48,6 +50,8 @@ The local app was exercised in a browser using synthetic records and **real Qwen
 5. An instructor comparison used only fictional imported data: separate Spring 2026 and Fall 2025 outcomes, visible sample sizes and synthetic labels. The model did not represent these as real IU results.
 
 CPU planning requests took roughly 1–3 minutes; an early browser request took about 195 seconds. Metal acceleration could not be verified in the restricted execution environment. Hosted Gemini success is not established by these local model tests.
+
+A subsequent live browser check started from a four-course, 12-credit synthetic saved plan. Qwen added CSCI-B 461 while keeping all four courses (15 credits), then refined that unsaved draft by removing CSCI-B 403 (12 credits). The preview showed exactly the addition/removal and retained courses. Apply updated the same saved plan; reload confirmed one plan with the expected four courses. Conditional prerequisites stayed visible, typed questions survived navigation, and the inspected browser console had no warnings/errors.
 
 The welcome screen and standalone product tour are also manually checked after UI edits. The tour's school selection, recommendation, refinement, sample-save and reset controls are scripted; those interactions are not evidence of model correctness or database writes.
 

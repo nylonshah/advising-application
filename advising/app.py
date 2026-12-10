@@ -243,7 +243,7 @@ class Application:
                 def budget():
                     return (not self.store.limited('ai:global',int(os.environ.get('GEMINI_HOURLY_REQUEST_LIMIT','60')))
                             and not self.store.limited('ai:global-day',int(os.environ.get('GEMINI_DAILY_REQUEST_LIMIT','300')),86400))
-                result=chat(self.catalog.for_state(state),state,data.get('question'),self.store.conversation(uid),self.store.plans(uid),self.offerings(),budget,instructor_records=self.store.instructor_records(uid))
+                result=chat(self.catalog.for_state(state),state,data.get('question'),self.store.conversation(uid),self.store.plans(uid),self.offerings(),budget,instructor_records=self.store.instructor_records(uid),plan_id=data.get('plan_id'))
             else:
                 result = answer(self.catalog.for_state(state), state, data.get("question"))
                 result['notice']='AI was not used: the advisor is not configured.' if use_ai else 'AI was not used. Enable the AI advisor to discuss or change a plan. These are reference results only.'

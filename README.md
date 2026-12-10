@@ -33,6 +33,7 @@ This starts Qwen3-4B through llama.cpp and the app together. No API key is neede
 ## What it does
 
 - Chat with course-history context, relevant official bulletin passages, and tools for catalog, prerequisite, requirement, and instructor-history lookup.
+- Refine a saved plan or the latest unsaved draft using course additions/removals that preserve everything else. See added, removed, and retained courses before applying.
 - Review proposed changes before applying them. The server checks course codes, credits, known prerequisites, ownership, and record revisions; the model cannot silently save a plan.
 - Keep course history editable, review partial degree/GenEd progress, and reopen or print saved plans.
 - Import private, term-specific Registrar instructor grade distributions, with sample sizes and synthetic-data labels. [Details and limitations](docs/ENROLLMENT_PLUS_INTEGRATION.md). Rate My Professors is a manual link, not a data feed.

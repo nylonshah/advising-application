@@ -12,7 +12,7 @@ Use synthetic records with the unpaid service. The UI requires consent before ac
 
 ## Tools and writes
 
-Read tools search bulletins/catalogs, inspect requirements and prerequisites, retrieve owned plans, calculate semester options, and compare imported instructor history. `propose_changes` prepares a plan or planning-preference changes. It cannot edit transcript records, enroll students, run SQL, or fetch arbitrary URLs.
+Read tools search bulletins/catalogs, inspect requirements and prerequisites, retrieve owned plans, calculate semester options, and compare imported instructor history. `propose_changes` prepares a new plan or planning-preference changes. `revise_plan` edits an existing saved plan or a fresh unsaved draft through explicit additions/removals, preserving the other courses. Students can select a plan in chat or open it with Refine in chat. Multiple matching plans require a choice. A server-derived preview shows added, removed and retained courses, credit totals, preference changes, and unresolved prerequisites. It cannot edit transcript records, enroll students, run SQL, or fetch arbitrary URLs.
 
 The server validates known courses, credits, prerequisites, exclusions, offering evidence and credit limits. Unknown policies stay unresolved. Apply revalidates the proposal, checks ownership and the record revision, then atomically saves the change and receipt. Repeated Apply does not duplicate a plan. All reads/writes are scoped to the authenticated account.
 

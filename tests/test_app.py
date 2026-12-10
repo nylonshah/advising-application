@@ -100,6 +100,37 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(result['status'],400)
         self.assertEqual(self.client.request('/api/plans')['body']['plans'],[])
 
+    def test_refinement_preserves_saved_plan_until_apply(self):
+        mid=self.prepare_chat_proposal()
+        saved=self.client.request('/api/chat/apply','POST',dict(message_id=mid))['body']['plan_id']
+        responses=[dict(role='assistant',content=None,tool_calls=[dict(id='edit',type='function',function=dict(name='revise_plan',arguments=json.dumps(dict(add=['CSCI-B 365'],explanation='Add data mining while keeping machine learning.'))))]),dict(content='Review the addition below.')]
+        with patch.dict('os.environ',{'GEMINI_API_KEY':'synthetic-test'}),patch('advising.chat_planner.request_model',side_effect=responses):
+            reply=self.client.request('/api/ask','POST',dict(question='Add data mining to this plan.',plan_id=saved,use_ai=True,consent=True))
+        self.assertEqual(reply['status'],200)
+        self.assertEqual(reply['body']['proposal']['summary']['changes']['kept'],['CSCI-B 455'])
+        before=self.client.request('/api/plans')['body']['plans']
+        self.assertEqual(len(before),1)
+        self.assertEqual([c['code'] for c in before[0]['result']['courses']],['CSCI-B 455'])
+        self.assertEqual(self.client.request('/api/chat/apply','POST',dict(message_id=reply['body']['message_id']))['status'],200)
+        after=self.client.request('/api/plans')['body']['plans']
+        self.assertEqual(len(after),1)
+        self.assertEqual({c['code'] for c in after[0]['result']['courses']},{'CSCI-B 455','CSCI-B 365'})
+        self.client.request('/api/logout','POST',{})
+        self.assertEqual(self.client.request('/api/login','POST',dict(email='chat@example.com',password='test-password-only-123'))['status'],200)
+        self.assertEqual(self.client.request('/api/plans')['body']['plans'][0]['result']['credits'],6)
+
+    def test_chat_plan_selection_cannot_expose_another_account_plan(self):
+        mid=self.prepare_chat_proposal()
+        saved=self.client.request('/api/chat/apply','POST',dict(message_id=mid))['body']['plan_id']
+        other=Client(self.application);other.register('other-plan-context@example.com')
+        state=example_state();state['revision']=other.request('/api/state')['body']['revision']
+        other.request('/api/state','PUT',state)
+        with patch.dict('os.environ',{'GEMINI_API_KEY':'synthetic-test'}),patch('advising.chat_planner.request_model') as model:
+            response=other.request('/api/ask','POST',dict(question='Show this plan.',plan_id=saved,use_ai=True,consent=True))
+        self.assertEqual(response['status'],400)
+        model.assert_not_called()
+        self.assertEqual(other.request('/api/conversations')['body']['messages'],[])
+
     def test_hosted_model_context_requires_student_consent(self):
         self.client.register('consent@example.com')
         with patch.dict('os.environ',{'GEMINI_API_KEY':'synthetic-test'}),patch('advising.chat_planner.chat') as chat:
