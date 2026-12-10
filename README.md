@@ -61,9 +61,19 @@ python3 scripts/import_offerings.py /path/to/reviewed-offerings.csv \
 
 This is an owner-operated import of a reviewed list, not an automatic parser for every Registrar spreadsheet. Without it, offering status stays unknown. It never represents live seat availability.
 
-## Optional AI
+## Conversational AI planning
 
-Set `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment to enable consented explanations through the OpenAI Responses API. A `.env.example` lists configuration; the application does not automatically load `.env` files. The model receives a limited academic summary and selected source summaries, with no account name/email and `store: false`. Configure provider retention settings deliberately. The deterministic checker remains authoritative and works if AI fails.
+Ask Pathway is the primary workspace. Students ask questions, compare courses,
+review proposed plan/preferences changes, then Apply to save. Course history and
+profile pages supply editable context. My plan links to IU Stellic for official
+verification and self-service enrollment.
+
+Synthetic testing uses Gemini's quota-limited free API with local planning tools. Do not submit real student records to the unpaid service.
+Set `GEMINI_API_KEY` directly in Render; optional `GEMINI_MODEL` defaults to
+`gemini-3.1-flash-lite`. Student consent is required before academic context is sent.
+The model prepares changes; application code validates them and the student applies
+them. Outages/quota exhaustion fall back to source-backed answers without writes.
+See [chat advisor setup and boundaries](docs/CHAT_ADVISOR.md).
 
 ## Hosting for a small invited pilot
 
@@ -90,3 +100,13 @@ Set `DATABASE_URL`, `COOKIE_SECURE=1`, and `INVITE_CODE` in hosting settings. Ne
 - [Longer-term development plan](DEVELOPMENT_PLAN.md)
 
 Independent prototype; not affiliated with Indiana University.
+
+## Local chat demo
+
+See [docs/LOCAL_DEMO.md](docs/LOCAL_DEMO.md). Run `python3 scripts/run_local_demo.py --port 8006` (or add `--cpu` when Metal is unavailable). This uses the persistent local SQLite database, not Render's PostgreSQL database. No model API key is required.
+
+## Product landing page
+
+Open `/landing.html` on the running server for a presentation page and a scripted three-step product tour. Luddy, Kelley and O'Neill examples show recommendation, refinement and sample saving. These interactions do not call a model or modify student accounts. The page links to the working application.
+
+For a single-file offline copy, run `python3 scripts/export_landing.py` and open `docs/pathway-demo.html`.

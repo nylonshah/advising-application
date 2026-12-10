@@ -98,6 +98,11 @@ class IUBPathwayTests(unittest.TestCase):
         self.assertEqual(prerequisite_check(c,[course('BUS-F 370','C+')],'Spring 2027')['status'],'review')
         self.assertEqual(prerequisite_check(c,[course('BUS-F 370',status='in_progress',term='Spring 2027')],'Spring 2027')['status'],'blocked')
 
+    def test_comma_separated_prerequisite_groups_are_conjunctive(self):
+        c=dict(prerequisite_note='P: SPEA- K 300, MATH-M 025 or MATH-M 118')
+        self.assertEqual(prerequisite_check(c,[course('MATH-M 118')],'Spring 2027')['status'],'blocked')
+        self.assertEqual(prerequisite_check(c,[course('MATH-M 118'),course('SPEA-K 300')],'Spring 2027')['status'],'review')
+
     def test_new_school_plans_never_recommend_recorded_courses(self):
         for school,title in [('Kelley','Finance'),("O'Neill",'Management')]:
             p=self.program(school,title)

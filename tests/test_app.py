@@ -59,13 +59,72 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(self.client.request("/api/state")["status"], 401)
         self.assertEqual(self.client.request("/../advising/storage.py")["status"], 401)
 
-<<<<<<< HEAD
+    def prepare_chat_proposal(self):
+        self.client.register('chat@example.com')
+        state=example_state()
+        state['revision']=self.client.request('/api/state')['body']['revision']
+        state=self.client.request('/api/state','PUT',state)['body']
+        proposal=dict(revision=state['revision'],changes=dict(course_codes=['CSCI-B 455'],term='Spring 2027',name='Chat draft',explanation='Advance Data Science.'))
+        result=dict(answer='Review and apply this draft.',mode='Gemini advisor',notice=None,sources=[],matches=[],proposal=proposal)
+        with patch.dict('os.environ',{'GEMINI_API_KEY':'synthetic-test'}),patch('advising.chat_planner.chat',return_value=result):
+            response=self.client.request('/api/ask','POST',dict(question='Plan my semester',use_ai=True,consent=True))
+        self.assertEqual(response['status'],200)
+        return response['body']['message_id']
+
+    def test_chat_changes_require_apply_and_are_idempotent(self):
+        mid=self.prepare_chat_proposal()
+        self.assertEqual(self.client.request('/api/plans')['body']['plans'],[])
+        result=self.client.request('/api/chat/apply','POST',dict(message_id=mid))
+        self.assertEqual(result['status'],200)
+        again=self.client.request('/api/chat/apply','POST',dict(message_id=mid))
+        self.assertEqual(again['status'],200)
+        self.assertTrue(again['body']['already_applied'])
+        self.assertEqual(len(self.client.request('/api/plans')['body']['plans']),1)
+        self.assertTrue(self.client.request('/api/conversations')['body']['messages'][-1]['applied'])
+
+    def test_chat_proposals_are_user_scoped_and_csrf_protected(self):
+        mid=self.prepare_chat_proposal()
+        self.assertEqual(self.client.request('/api/chat/apply','POST',dict(message_id=mid),csrf=False)['status'],403)
+        other=Client(self.application);other.register('other-chat@example.com')
+        self.assertEqual(other.request('/api/chat/apply','POST',dict(message_id=mid))['status'],400)
+        self.assertEqual(other.request('/api/plans')['body']['plans'],[])
+
+    def test_chat_proposal_rejects_stale_student_revision(self):
+        mid=self.prepare_chat_proposal()
+        state=self.client.request('/api/state')['body']
+        state['preferences']['min_credits']=9
+        self.assertEqual(self.client.request('/api/state','PUT',state)['status'],200)
+        result=self.client.request('/api/chat/apply','POST',dict(message_id=mid))
+        self.assertEqual(result['status'],400)
+        self.assertEqual(self.client.request('/api/plans')['body']['plans'],[])
+
+    def test_groq_context_requires_student_consent(self):
+        self.client.register('consent@example.com')
+        with patch.dict('os.environ',{'GEMINI_API_KEY':'synthetic-test'}),patch('advising.chat_planner.chat') as chat:
+            response=self.client.request('/api/ask','POST',dict(question='Plan my semester',use_ai=True,consent=False))
+        self.assertEqual(response['status'],400)
+        chat.assert_not_called()
+
     def test_registration_uses_explicit_kelley_pathway(self):
         pid="iub-kelley-finbsb-2024-2025"
         result=self.client.request('/api/register','POST',dict(email='finance@example.com',password='test-password-only-123',program_id=pid))
         self.assertEqual(result['status'],200)
         self.assertEqual(self.client.request('/api/state')['body']['program_id'],pid)
         self.assertEqual(self.client.request('/api/progress')['body']['gened']['total'],7)
+
+    def test_signup_needs_no_pathway_and_profile_can_be_changed(self):
+        self.assertEqual(self.client.register('onboarding@example.com')['status'],200)
+        state=self.client.request('/api/state')['body']
+        self.assertFalse(state['profile_configured'])
+        state.update(program_id='iub-kelley-finbsb-2024-2025',profile_configured=True)
+        saved=self.client.request('/api/state','PUT',state)
+        self.assertEqual(saved['status'],200)
+        self.assertTrue(saved['body']['profile_configured'])
+        state=saved['body']
+        state['program_id']='iub-oneill-management-2025-2026'
+        changed=self.client.request('/api/state','PUT',state)
+        self.assertEqual(changed['status'],200)
+        self.assertEqual(changed['body']['program_id'],state['program_id'])
 
     def test_invalid_pathway_does_not_create_account(self):
         result=self.client.request('/api/register','POST',dict(email='invalid@example.com',password='test-password-only-123',program_id='invalid'))
@@ -79,8 +138,6 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(result['status'],200)
         self.assertIn('; Secure',result['headers']['Set-Cookie'])
 
-=======
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
     def test_account_registration_session_cookie_and_login(self):
         result = self.client.register("student@example.com")
         self.assertEqual(result["status"], 200)
@@ -159,6 +216,15 @@ class AccountFlowTests(unittest.TestCase):
         self.assertEqual(other.request("/api/conversations")["body"]["messages"], [])
         self.assertEqual(other.request("/api/plans/"+str(plan_id), "DELETE")["status"], 404)
         self.assertEqual(len(self.client.request("/api/plans")["body"]["plans"]), 1)
+
+    def test_local_chat_uses_llm_without_opt_in_checkbox(self):
+        self.client.register('local-routing@example.com')
+        result=dict(answer='Local model answered.',mode='Local Qwen advisor',notice=None,sources=[],matches=[],proposal=None)
+        with patch.dict('os.environ',{'LLM_PROVIDER':'local'}),patch('advising.chat_planner.chat',return_value=result) as chat:
+            response=self.client.request('/api/ask','POST',dict(question='Please change my plan.',use_ai=False,consent=False))
+        self.assertEqual(response['status'],200)
+        self.assertEqual(response['body']['mode'],'Local Qwen advisor')
+        chat.assert_called_once()
 
     def test_ai_requires_consent_and_offline_answer_works(self):
         self.client.register("student@example.com")

@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 """SQLite locally or PostgreSQL when hosted; every student query is user-scoped."""
-=======
-"""SQLite persistence. Every student query is scoped by authenticated user ID."""
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
 import hashlib
 import hmac
 import json
@@ -18,7 +14,7 @@ PASSWORD_ROUNDS = 600000
 
 
 def default_state():
-    return dict(program_id=DEFAULT_PROGRAM, courses=[], preferences=dict(term="Spring 2027", min_credits=12, max_credits=15, interests="", excluded=[]), revision=0)
+    return dict(program_id=DEFAULT_PROGRAM, profile_configured=False, courses=[], preferences=dict(term="Spring 2027", min_credits=12, max_credits=15, interests="", excluded=[]), revision=0)
 
 
 def password_hash(password, salt=None):
@@ -35,13 +31,9 @@ def password_matches(password, stored):
 class Store:
     def __init__(self, path):
         self.path = str(path)
-<<<<<<< HEAD
         self.postgres = self.path.startswith(("postgres://", "postgresql://"))
         if not self.postgres:
             Path(path).parent.mkdir(parents=True, exist_ok=True)
-=======
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
         with self.connect() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS users (
@@ -64,17 +56,16 @@ class Store:
                   body TEXT NOT NULL, created REAL NOT NULL);
                 CREATE TABLE IF NOT EXISTS rate_limits (
                   bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, until REAL NOT NULL);
+                CREATE TABLE IF NOT EXISTS chat_applications (
+                  message_id INTEGER PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+                  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                  plan_id INTEGER REFERENCES plans(id) ON DELETE SET NULL, created REAL NOT NULL);
             """)
-<<<<<<< HEAD
         if not self.postgres and self.path != ":memory:":
-=======
-        if self.path != ":memory:":
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
             os.chmod(self.path, 0o600)
 
     @contextmanager
     def connect(self):
-<<<<<<< HEAD
         if self.postgres:
             from .postgres import Connection
             db = Connection(self.path)
@@ -82,11 +73,6 @@ class Store:
             db = sqlite3.connect(self.path, timeout=10)
             db.row_factory = sqlite3.Row
             db.execute("PRAGMA foreign_keys=ON")
-=======
-        db = sqlite3.connect(self.path, timeout=10)
-        db.row_factory = sqlite3.Row
-        db.execute("PRAGMA foreign_keys=ON")
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
         try:
             with db:
                 yield db
@@ -97,11 +83,7 @@ class Store:
         now = time.time()
         with self.connect() as db:
             db.execute("DELETE FROM rate_limits WHERE until < ?", (now,))
-<<<<<<< HEAD
             db.execute("INSERT INTO rate_limits(bucket,count,until) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=rate_limits.count+1", (key, now+seconds))
-=======
-            db.execute("INSERT INTO rate_limits(bucket,count,until) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1", (key, now+seconds))
->>>>>>> f3681ee483d362e308b81c099ea7c0b3b60924c3
             return db.execute("SELECT count FROM rate_limits WHERE bucket=?", (key,)).fetchone()[0] > limit
 
     def register(self, email, password):
@@ -171,8 +153,43 @@ class Store:
         with self.connect() as db:
             if question is not None:
                 db.execute("INSERT INTO conversations(user_id,question,answer,created) VALUES(?,?,?,?)", (user_id, question, json.dumps(result), time.time()))
-            rows = db.execute("SELECT question,answer,created FROM conversations WHERE user_id=? ORDER BY id DESC LIMIT 20", (user_id,)).fetchall()
-        return [dict(question=r["question"], response=json.loads(r["answer"]), created=r["created"]) for r in reversed(rows)]
+            rows = db.execute("SELECT c.id,c.question,c.answer,c.created,a.message_id AS applied FROM conversations c LEFT JOIN chat_applications a ON a.message_id=c.id AND a.user_id=c.user_id WHERE c.user_id=? ORDER BY c.id DESC LIMIT 20", (user_id,)).fetchall()
+        return [dict(id=r["id"], question=r["question"], response=json.loads(r["answer"]), created=r["created"],applied=bool(r['applied'])) for r in reversed(rows)]
+
+    def chat_proposal(self, user_id, message_id):
+        with self.connect() as db:
+            row=db.execute('SELECT answer FROM conversations WHERE id=? AND user_id=?',(message_id,user_id)).fetchone()
+        if not row:
+            raise ValueError('This proposal is not in your workspace.')
+        proposal=json.loads(row['answer']).get('proposal')
+        if not proposal:
+            raise ValueError('This message has no planning changes to apply.')
+        return proposal
+
+    def apply_chat_proposal(self,user_id,message_id,checked):
+        """Account-scoped, idempotent, atomic plan/preferences update."""
+        with self.connect() as db:
+            previous=db.execute('SELECT plan_id FROM chat_applications WHERE message_id=? AND user_id=?',(message_id,user_id)).fetchone()
+            if previous:return dict(plan_id=previous['plan_id'],already_applied=True)
+            current=db.execute('SELECT payload,revision FROM student_state WHERE user_id=?',(user_id,)).fetchone()
+            if current['revision']!=checked['revision']:
+                raise ValueError('Your record changed. Ask Pathway for an updated proposal before applying this one.')
+            state=json.loads(current['payload']);state['preferences']=checked['preferences']
+            changed=db.execute('UPDATE student_state SET payload=?,revision=revision+1 WHERE user_id=? AND revision=?',
+                (json.dumps(state),user_id,current['revision'])).rowcount
+            if changed!=1:raise ValueError('Your record changed in another tab. Refresh and ask for an updated proposal.')
+            state['revision']=current['revision']+1
+            plan_id=checked['changes'].get('plan_id')
+            if checked['plan']:
+                params=(checked['name'],json.dumps(state),json.dumps(checked['plan']))
+                if plan_id is not None:
+                    changed=db.execute('UPDATE plans SET name=?,snapshot=?,result=? WHERE id=? AND user_id=?',params+(plan_id,user_id)).rowcount
+                    if changed!=1:raise ValueError('This plan is no longer available in your workspace.')
+                else:
+                    plan_id=db.execute('INSERT INTO plans(user_id,name,snapshot,result,created) VALUES(?,?,?,?,?)',
+                        (user_id,)+params+(time.time(),)).lastrowid
+            db.execute('INSERT INTO chat_applications(message_id,user_id,plan_id,created) VALUES(?,?,?,?)',(message_id,user_id,plan_id,time.time()))
+        return dict(plan_id=plan_id,already_applied=False)
 
     def feedback(self, user_id, body):
         with self.connect() as db:
