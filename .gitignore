@@ -230,3 +230,6 @@ data/staging/
 data/offerings.json
 .env.*
 !.env.example
+
+# Local demo ingestion environment
+.venv-demo/
