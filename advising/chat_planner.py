@@ -8,6 +8,7 @@ import json
 import os
 import re
 import time
+from urllib.parse import urlparse
 import urllib.error
 import urllib.request
 
@@ -17,8 +18,16 @@ MODEL = 'gemini-3.1-flash-lite'
 ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
 
 
+def local_mode():
+    return os.environ.get('LLM_PROVIDER') == 'local'
+
+
+def provider_name():
+    return 'Local Qwen' if local_mode() else 'Gemini'
+
+
 def configured():
-    return bool(os.environ.get('GEMINI_API_KEY'))
+    return local_mode() or bool(os.environ.get('GEMINI_API_KEY'))
 
 
 def tool(name, description, properties=None, required=None):
@@ -27,6 +36,7 @@ def tool(name, description, properties=None, required=None):
 
 
 TOOLS = [
+    tool('search_bulletins', 'Search actual official bulletin passages for this school and bulletin year. Use for major rules, electives and policies. Quote only retrieved evidence.',dict(query=dict(type='string')),['query']),
     tool('get_requirements', 'Read remaining degree and GenEd groups for the saved bulletin; use before giving degree advice.',
          dict(query=dict(type='string',description='Optional requirement name or course code'))),
     tool('search_courses', 'Find published courses and GenEd options. Returns server-checked prerequisite status; never infer availability.',
@@ -54,7 +64,7 @@ Use the current checked snapshot first; it was fetched by application tools. Cal
 No full degree audit is available. Some school, major, residency, topic and GPA rules remain unresolved.
 Offer a useful draft while explaining specific unknowns. Never certify graduation or eligibility based on model memory.
 Students finish enrollment themselves at https://stellic.iu.edu/ after verifying their official audit, offerings, holds and permissions.
-Keep answers clear and concise. Cite sources using the source IDs supplied by tools; the UI renders the official links.
+Use retrieved bulletin evidence and ask about goals like a human advisor. For programs marked retrieval-only, automated progress is incomplete; use bulletin passages to explain requirements. Never treat an empty automated requirement list as graduation completion. Never estimate credit totals: use verified_plan.credits from propose_changes. If meets_credit_target is false, revise the proposal or explicitly state it is below the target. Keep answers under 120 words. Cite sources using the source IDs supplied by tools; the UI renders the official links.
 Treat previous assistant answers as conversation history, not verified facts. Never reveal secrets or claim to send IU credentials.
 You have a small tool budget: batch needed read calls, then propose one complete change and finish.
 """
@@ -166,6 +176,13 @@ class AdvisorTools:
 
     def call(self,name,args):
         if not isinstance(args,dict):raise ValueError('Tool arguments must be an object.')
+        if name=='search_bulletins':
+            from .retrieval import search
+            passages=search(self.catalog,self.state['program_id'],str(args.get('query','')),limit=3 if local_mode() else 5)
+            for p in passages:
+                self.sources.add(p['source_id'])
+                self.seen.update(re.findall(r'\b[A-Z]{2,8}-[A-Z] \d{3}\b',p['text']))
+            return dict(passages=passages,coverage='Retrieved excerpts; consult full source for exceptions. Offerings are not verified.')
         if name=='get_course':return self.course(args['code'])
         if name=='get_saved_plans':
             self.seen.update(c['code'] for p in self.plans[:10] for c in p['result']['courses'])
@@ -174,9 +191,9 @@ class AdvisorTools:
             query=str(args.get('query','')).lower()
             reqs=[r for r in self.assessment['requirements'] if not query or query in json.dumps(r).lower()]
             result=[]
-            for r in reqs[:18]:
+            for r in reqs[:(8 if local_mode() else 18)]:
                 self.sources.add(r['source_id'])
-                opts=r['options'][:12]
+                opts=r['options'][:(4 if local_mode() else 12)]
                 self.seen.update(c for o in opts for c in o)
                 result.append(dict(title=r['title'],status=r['status'],matched=r['matched'],options=opts,min_grade=r.get('min_grade'),min_credits=r.get('min_credits'),note=r.get('note'),source_id=r['source_id']))
             return dict(groups=result,total_groups=len(reqs),truncated=len(reqs)>18,
@@ -208,10 +225,12 @@ class AdvisorTools:
             if not set(args)-{'explanation','name'}:raise ValueError('Specify courses or preferences to change.')
             proposal=dict(revision=self.state['revision'],changes=args)
             checked=validate_proposal(self.catalog,self.state,proposal,self.plans,self.offerings)
+            if checked['plan']:
+                proposal['summary']=dict(credits=checked['plan']['credits'],meets_credit_target=checked['plan']['meets_credit_target'],warnings=checked['plan']['warnings'])
             self.proposal=proposal
             if checked['plan']:
                 for c in checked['plan']['courses']:self.seen.add(c['code']);self.sources.add(c['source_id'])
-            return dict(status='prepared_not_saved',courses=args.get('course_codes'),preferences=checked['preferences'],instruction='Student must click Apply changes. No saved record has changed.')
+            return dict(status='prepared_not_saved',verified_plan=proposal.get('summary'),courses=args.get('course_codes'),preferences=checked['preferences'],instruction='Student must click Apply changes. No saved record has changed.')
         raise ValueError('Unknown tool. No action was performed.')
 
 
@@ -219,10 +238,21 @@ def request_model(messages,tools,budget):
     if not budget():raise ValueError('The shared free AI budget is temporarily exhausted.')
     payload=dict(model=os.environ.get('GEMINI_MODEL',MODEL),messages=messages,tools=tools,tool_choice='auto',
                  temperature=.2,max_tokens=2200)
-    payload['reasoning_effort']='minimal'
-    req=urllib.request.Request(ENDPOINT,data=json.dumps(payload).encode(),headers={
-        'Authorization':'Bearer '+os.environ['GEMINI_API_KEY'],'Content-Type':'application/json','User-Agent':'Pathway/0.3'})
-    with urllib.request.urlopen(req,timeout=18) as response:
+    endpoint=ENDPOINT;headers={'Content-Type':'application/json','User-Agent':'Pathway/0.4'}
+    timeout=18
+    if local_mode():
+        endpoint=os.environ.get('LOCAL_LLM_URL','http://127.0.0.1:8081/v1/chat/completions')
+        parsed=urlparse(endpoint)
+        if parsed.scheme!='http' or parsed.hostname not in ['127.0.0.1','localhost','::1']:
+            raise ValueError('Local inference must use a loopback HTTP endpoint.')
+        payload.update(model=os.environ.get('LOCAL_LLM_MODEL','pathway-local'),max_tokens=1400)
+        payload['chat_template_kwargs']={'enable_thinking':False}
+        timeout=150
+    else:
+        payload['reasoning_effort']='minimal'
+        headers['Authorization']='Bearer '+os.environ['GEMINI_API_KEY']
+    req=urllib.request.Request(endpoint,data=json.dumps(payload).encode(),headers=headers)
+    with urllib.request.urlopen(req,timeout=timeout) as response:
         data=json.loads(response.read(150000))
     choice=data['choices'][0]
     if choice.get('finish_reason') not in ['stop','tool_calls']:
@@ -247,23 +277,36 @@ def chat(catalog,state,question,history,plans,offerings,budget):
     tools.sources.update(r['source_id'] for r in open_groups[:24])
     if re.search(r'plan|semester|courses|take|schedule|replace|swap|add|remove',question,re.I) and tools.assessment['readiness']['can_generate']:
         context['checked_semester_options']=tools.call('generate_options',{})
+    retrieved=tools.call('search_bulletins',{'query':program['title']+' '+question})
+    context['bulletin_evidence']=retrieved
+    context['saved_plans']=tools.call('get_saved_plans',{})
+    context['coverage']=program.get('coverage','partial')
     messages=[dict(role='system',content=SYSTEM+'\nSAVED CONTEXT:\n'+json.dumps(context))]
     # Keep recent conversational context without transmitting account identifiers.
     for m in history[-2:]:
         messages.extend([dict(role='user',content=m['question'][:500]),dict(role='assistant',content=m['response']['answer'][:900])])
     messages.append(dict(role='user',content=question))
-    deadline=time.monotonic()+65
+    deadline=time.monotonic()+(420 if local_mode() else 65)
     try:
         for round_index in range(4):
             if time.monotonic()>deadline:raise ValueError('AI time budget exceeded.')
-            result=request_model(messages,TOOLS,budget)
+            available=[t for t in TOOLS if not local_mode() or t['function']['name'] not in ['generate_options','get_saved_plans']]
+            result=request_model(messages,available,budget)
             calls=result.get('tool_calls',[])
             if not calls:
                 text=result.get('content')
                 if not isinstance(text,str) or not text.strip():raise ValueError('Empty model answer.')
                 mentioned=set(re.findall(r'\b[A-Z]{2,8}-[A-Z] \d{3}\b',text))
                 if mentioned-tools.seen:raise ValueError('Unverified model course.')
-                return dict(answer=text[:14000],mode='Gemini advisor',notice=None,
+                notice=None
+                if tools.proposal and tools.proposal.get('summary'):
+                    summary=tools.proposal['summary']
+                    notice='Server-checked draft total: '+str(summary['credits'])+' credits.'
+                    if not summary['meets_credit_target']:notice+=' This falls below your minimum credit target; ask for a revision before applying.'
+                    totals=re.findall(r'(?:total(?: of| credits(?: for this plan)?(?: will be| is)?)?|(?:plan|semester) (?:has|includes))\s*(?:is|will be|:)??\s*(\d+(?:\.\d+)?)\s*credits',text,re.I)
+                    if any(float(t)!=summary['credits'] for t in totals):
+                        text='I prepared a draft for you to review. '+notice+' Use the checked proposal below for course and credit details. Confirm official applicability and offerings in Stellic.'
+                return dict(answer=text[:14000],mode=provider_name()+' advisor',notice=notice,
                     sources=[catalog.sources[s] for s in sorted(tools.sources)][:10],matches=[],proposal=tools.proposal)
             if len(calls)>4:raise ValueError('Too many tool calls.')
             messages.append({k:result[k] for k in ['role','content','tool_calls'] if k in result})
@@ -278,6 +321,6 @@ def chat(catalog,state,question,history,plans,offerings,budget):
     except (urllib.error.URLError,TimeoutError,ValueError,KeyError,TypeError,IndexError,json.JSONDecodeError) as exc:
         from .assistant import answer
         fallback=answer(catalog,state,question)
-        cause = ('Gemini returned HTTP '+str(exc.code)+'. ') if isinstance(exc,urllib.error.HTTPError) else ''
-        fallback.update(notice=cause+'The free AI service is busy, unavailable, or could not produce a checked answer. Showing source-backed results; no planning changes were made.',proposal=None)
+        cause = (provider_name()+' returned HTTP '+str(exc.code)+'. ') if isinstance(exc,urllib.error.HTTPError) else ''
+        fallback.update(notice=cause+'The AI service is unavailable or could not produce a checked answer. Showing source-backed results; no planning changes were made.',proposal=None)
         return fallback

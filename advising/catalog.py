@@ -1,4 +1,5 @@
 import json
+import gzip
 import copy
 from pathlib import Path
 
@@ -29,6 +30,15 @@ class Catalog:
                 for p in extra["programs"]:
                     for r in p["requirements"]:
                         self.data["chunks"].append(dict(id=p["id"]+":"+r["id"],program_id=p["id"],source_id=r["source_id"],title=r["title"],text=r["title"]+". Options: "+"; ".join(" + ".join(o) for o in r["options"])+". "+r.get("note","")))
+        self.bulletin_documents = []
+        corpus_path = ROOT / 'data/bulletin_corpus.json.gz'
+        if path is None and corpus_path.exists():
+            corpus = json.loads(gzip.decompress(corpus_path.read_bytes()))
+            self.bulletin_documents = corpus['documents']
+            self.data['courses'].extend(dict(c,prerequisites=None,tags=[]) for c in corpus.get('courses',[]))
+            known = {p['id'] for p in self.data['programs']}
+            self.data['programs'].extend(p for p in corpus['programs'] if p['id'] not in known)
+            self.data['sources'].extend({k:v for k,v in d.items() if k!='chunks'} for d in self.bulletin_documents)
         self.programs = {p["id"]: p for p in self.data["programs"]}
         self.sources = {s["id"]: s for s in self.data["sources"]}
 

@@ -78,6 +78,16 @@ class ChatPlannerTests(unittest.TestCase):
         self.assertEqual(result['proposal']['revision'],3)
         self.assertEqual(model.call_count,2)
 
+    def test_proposal_returns_checked_credits_and_corrects_wrong_total(self):
+        args=self.proposal()['changes']
+        responses=[dict(role='assistant',content=None,tool_calls=[dict(id='c',type='function',function=dict(name='propose_changes',arguments=json.dumps(args)))]),dict(role='assistant',content='The total credits for this plan will be 15 credits.')]
+        with patch('advising.chat_planner.request_model',side_effect=responses):
+            result=chat(self.catalog,self.state,'Prepare a plan.',[],[],[],lambda:True)
+        self.assertEqual(result['proposal']['summary']['credits'],3)
+        self.assertFalse(result['proposal']['summary']['meets_credit_target'])
+        self.assertNotIn('15 credits',result['answer'])
+        self.assertIn('3 credits',result['notice'])
+
     def test_outage_never_returns_partially_prepared_changes(self):
         responses=[dict(role='assistant',content=None,tool_calls=[dict(id='c1',type='function',function=dict(name='propose_changes',arguments=json.dumps(self.proposal()['changes'])))]),TimeoutError()]
         with patch('advising.chat_planner.request_model',side_effect=responses):

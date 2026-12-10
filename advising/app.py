@@ -172,8 +172,8 @@ class Application:
         if method != "GET" and not hmac.compare_digest(env.get("HTTP_X_CSRF_TOKEN", ""), session["csrf"]):
             raise HTTPError("403 Forbidden", "Your session changed. Refresh and try again.")
         if method == "GET" and path == "/api/me":
-            from .chat_planner import configured
-            return "200 OK", dict(user={"email": session["email"]}, csrf=session["csrf"], ai_configured=configured(), ai_provider="Gemini", invite_only=bool(os.environ.get("INVITE_CODE"))), []
+            from .chat_planner import configured, provider_name
+            return "200 OK", dict(user={"email": session["email"]}, csrf=session["csrf"], ai_configured=configured(), ai_provider=provider_name(), invite_only=bool(os.environ.get("INVITE_CODE"))), []
         if method == "POST" and path == "/api/logout":
             self.store.logout(token)
             return "200 OK", {"ok": True}, [self.cookie(expire=True)]

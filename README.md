@@ -100,3 +100,7 @@ Set `DATABASE_URL`, `COOKIE_SECURE=1`, and `INVITE_CODE` in hosting settings. Ne
 - [Longer-term development plan](DEVELOPMENT_PLAN.md)
 
 Independent prototype; not affiliated with Indiana University.
+
+## Local chat demo
+
+See [docs/LOCAL_DEMO.md](docs/LOCAL_DEMO.md). Run `python3 scripts/run_local_demo.py --port 8006` (or add `--cpu` when Metal is unavailable). This uses the persistent local SQLite database, not Render's PostgreSQL database. No model API key is required.
