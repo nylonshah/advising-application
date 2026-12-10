@@ -16,7 +16,7 @@ python3 scripts/run_local_demo.py --cpu --port 8006
 
 Open http://127.0.0.1:8006. Ctrl+C stops both processes. If the app is already running, stop that process before starting a second copy. Do not run multiple model servers on port 8081.
 
-To create the synthetic demo account on a fresh checkout, run `python3 -m scripts.seed_demo_account` once. It does not reset an existing account. The initial account is:
+To create the synthetic demo account on a fresh checkout, run `python3 -m scripts.seed_demo_account` once. It does not reset an existing account. It also adds a labeled fictional 12-credit plan if that fixture is absent; existing history, profiles and plans are preserved. The read-only sample workspace includes the same illustrative plan. The initial account is:
 
 - Email: `demo@pathway.invalid`
 - Password: `Pathway-demo-2026!`

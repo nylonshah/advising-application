@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlparse
 
 from .assistant import answer
 from .catalog import Catalog, ROOT
-from .demo import example_state
+from .demo import example_state, fictional_plan
 from .engine import evaluate, normalize_code, recommend, validate_history
 from .importers import parse_history
 from .storage import Store, default_state
@@ -130,7 +130,7 @@ class Application:
             return "200 OK", self.catalog.public(), []
         if method == "GET" and path == "/api/demo":
             state = example_state()
-            return "200 OK", dict(state=state, assessment=evaluate(self.catalog, state["program_id"], state["courses"]), recommendations=recommend(self.catalog, state["program_id"], state["courses"], state["preferences"], self.offerings())), []
+            return "200 OK", dict(state=state, plans=[fictional_plan(self.catalog,state)], assessment=evaluate(self.catalog, state["program_id"], state["courses"]), recommendations=recommend(self.catalog, state["program_id"], state["courses"], state["preferences"], self.offerings())), []
         if method not in {"GET", "POST", "PUT", "DELETE"}:
             raise HTTPError("405 Method Not Allowed", "Method not allowed.")
         if method != "GET":
